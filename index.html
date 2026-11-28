@@ -382,7 +382,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   var FREE_FOR_THOSE_IN_NEED = true;
   // ============================================
 
-  var APP_VERSION = '2026-11-25'; // change with every update (see rule 5 at the top)
+  var APP_VERSION = '2026-11-28'; // change with every update (see rule 5 at the top)
   // Exactly what this copy of the app runs, so "Check for updates" can tell when a newer one is online
   var BUILT = {
     script: (document.currentScript && document.currentScript.textContent) || '',
@@ -824,8 +824,11 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   }
 
   function renderManage() {
+    var g = voiceGroups();
     $('manageList').innerHTML = state.items.length ? state.items.map(function (it) {
-      var voice = fitsLang(it.words, state.lang) ? '🎙️ Voice ready' : '⚠️ For voice: tap Edit, then Record';
+      var voice = fitsLang(groupWords(it, g), state.lang) ? '🎙️ Voice ready' : '⚠️ For voice: tap Edit, then Record';
+      var together = g.members(it.id).filter(function (id) { return id !== it.id; }).map(function (id) { return esc(find(id).name); });
+      if (together.length) voice += '<br>🔗 Counts together with ' + together.join(', ');
       var info = fmt(it.count) + ' / ' + fmt(it.target) +
         (schedOf(it) ? ' · resets ' + SCHED_WHEN[schedOf(it)] : '') +
         (it.pastCount ? ' · all time ' + fmt(it.pastCount + it.count) : '');
@@ -974,7 +977,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
     $('newName').value = ''; $('newTarget').value = ''; $('newWords').value = ''; $('newSched').value = '';
     wordsTouched = false;
     render();
-    toast(fitsLang(item.words, state.lang) ? 'Added ' + name
+    toast(fitsLang(groupWords(item, voiceGroups()), state.lang) ? 'Added ' + name
       : 'Added ' + name + '. For voice, tap Edit → Record and say it once.');
   });
 
@@ -1188,24 +1191,52 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   // counts for every dhikr that listens for it (so Astaghfirullah after a prayer also counts
   // towards the daily 100); phrases in NOT_ALONE are skipped over without counting.
   function matchCounts(text) {
-    var t = norm(text), ids = {}, res = {};
-    NOT_ALONE.forEach(function (w) { ids[norm(w)] = []; });
-    state.items.forEach(function (it) {
-      it.words.forEach(function (w) {
-        var n = norm(w);
-        if (n.length < 3) return;
-        var list = ids[n] || (ids[n] = []);
-        if (list.indexOf(it.id) === -1) list.push(it.id);
-      });
-    });
-    Object.keys(ids).sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
-      var idx;
-      while ((idx = t.indexOf(w)) !== -1) {
-        ids[w].forEach(function (id) { res[id] = (res[id] || 0) + 1; });
+    var t = norm(text), g = voiceGroups(), res = {};
+    var words = Object.keys(g.owner).concat(NOT_ALONE.map(norm).filter(function (w) { return !g.owner[w]; }));
+    words.sort(function (a, b) { return b.length - a.length; }).forEach(function (w) {
+      var idx = t.indexOf(w);
+      if (idx === -1) return;
+      var who = g.owner[w] ? g.members(g.owner[w]) : []; // NOT_ALONE words count for no one
+      for (; idx !== -1; idx = t.indexOf(w)) {
+        who.forEach(function (id) { res[id] = (res[id] || 0) + 1; });
         t = t.slice(0, idx) + '|' + t.slice(idx + w.length);
       }
     });
     return res;
+  }
+
+  // Counters for the same dhikr count together. Two counters are for the same dhikr when they
+  // share a voice word or have the same name, so a word either of them hears counts for both
+  // (your own SubhanAllah goes up with the after-prayer SubhanAllah). Different adhkar stay
+  // apart: "SubhanAllahi wa bihamdihi" is matched as a whole and doesn't count as SubhanAllah.
+  function voiceGroups() {
+    var up = {}, owner = {}, byName = {};
+    function top(id) { while (up[id] !== id) id = up[id] = up[up[id]]; return id; }
+    function join(a, b) { a = top(a); b = top(b); if (a !== b) up[a] = b; }
+    state.items.forEach(function (it) { up[it.id] = it.id; });
+    state.items.forEach(function (it) {
+      var name = norm(it.name);
+      if (name) { if (byName[name]) join(it.id, byName[name]); else byName[name] = it.id; }
+      it.words.forEach(function (w) {
+        var n = norm(w);
+        if (n.length < 3) return;
+        if (owner[n]) join(it.id, owner[n]); else owner[n] = it.id;
+      });
+    });
+    return {
+      owner: owner, // voice word → a counter that listens for it
+      members: function (id) {
+        var r = top(id);
+        return state.items.filter(function (it) { return top(it.id) === r; }).map(function (it) { return it.id; });
+      }
+    };
+  }
+
+  // Every voice word a counter's group listens for
+  function groupWords(it, g) {
+    var out = [];
+    g.members(it.id).forEach(function (id) { var x = find(id); if (x) out = out.concat(x.words); });
+    return out;
   }
 
   // ----- One recogniser at a time -----
