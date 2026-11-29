@@ -4,7 +4,7 @@
   1. Never change the storage name: tasbeeh-data-v4
   2. Only ADD new saved fields. Never rename or remove existing ones
      (items, deleted, lang, lastBackup, place, presetsOffered,
-      supporter, theme, days, supportAskedAt,
+      supporter, theme, days, supportAskedAt, screenOn,
       id, name, target, count, words, schedule, round, pastCount, lastAt, preset).
   3. Never reset or overwrite counts when the page loads. The one exception: a dhikr
      the user set to start again (after every prayer / every day) begins a new round
@@ -145,6 +145,36 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
 .focus .bar{width:min(320px,80%)}
 .focus .fhint{margin-top:18px}
 #focus:not([hidden]) ~ #toast{bottom:calc(env(safe-area-inset-bottom) + 92px)}
+.check{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;color:var(--text)}
+.check input{width:22px;height:22px;margin:0;padding:0;flex:none;accent-color:var(--gold)}
+/* Keep clear of the notch when a phone is on its side */
+header{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+.focus{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+/* iPad and other wide screens: controls on the left, counters on the right */
+@media (min-width:800px){
+  main{max-width:1240px;padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+  #feedbackView{max-width:560px;margin:0 auto}
+  #counterView{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);grid-template-rows:repeat(10,auto) 1fr;column-gap:20px;align-items:start}
+  #counterView > *{grid-column:1}
+  #counterView > #counters{grid-column:2;grid-row:1 / -1}
+  /* Cards keep their own height (a stretched button centres its content differently in each browser) */
+  .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:start}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px;align-items:start}
+  .cards .tap{margin:0}
+}
+/* Short landscape screens (a phone on its side): a slim one-row header */
+@media (orientation:landscape) and (max-height:540px){
+  header{display:flex;align-items:center;gap:14px;padding-top:calc(env(safe-area-inset-top) + 8px)}
+  header .ar{font-size:24px}
+  header h1{margin:0}
+  header .badge{margin:0}
+  header .tabs{flex:1;max-width:420px;margin:0 0 0 auto}
+  .focus .fname{font-size:18px}
+  .focus .far{font-size:20px}
+  .focus .fcount{font-size:72px}
+  .focus .fhint{margin-top:8px}
+}
 </style>
 <script>
   // Put the chosen theme on before the page draws, so it doesn't flash the default colours
@@ -189,8 +219,10 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
     <div class="small" id="heard" style="margin-top:4px"></div>
   </div>
 
-  <div id="list"></div>
-  <div id="nudge"></div>
+  <div id="counters">
+    <div id="list"></div>
+    <div id="nudge"></div>
+  </div>
 
   <div class="panel">
     <div class="small" id="lastAction">Nothing to undo yet.</div>
@@ -222,6 +254,10 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
     <h3>Prayer times</h3>
     <div class="small" id="placeInfo"></div>
     <button class="btn secondary" id="placeBtn" style="margin-top:8px">📍 Use my location</button>
+
+    <h3>Screen</h3>
+    <label class="check"><input type="checkbox" id="screenOn"> Keep the screen on while Tasbeeh is open</label>
+    <div class="small" id="screenInfo"></div>
 
     <div id="deletedWrap">
       <h3>Recently deleted</h3>
@@ -382,7 +418,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   var FREE_FOR_THOSE_IN_NEED = true;
   // ============================================
 
-  var APP_VERSION = '2026-11-28'; // change with every update (see rule 5 at the top)
+  var APP_VERSION = '2026-11-29'; // change with every update (see rule 5 at the top)
   // Exactly what this copy of the app runs, so "Check for updates" can tell when a newer one is online
   var BUILT = {
     script: (document.currentScript && document.currentScript.textContent) || '',
@@ -767,8 +803,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
           html += '<div class="group"><span>' + g.head + '</span><span class="small">' + g.note + '</span></div>';
           if (g.sched === 'prayer' && !state.place) html += '<div class="small hint">Until prayer times are set, a new round starts after a 40-minute break.</div>';
         }
-        var cards = g.items.map(cardHtml).join('');
-        html += g.grid ? '<div class="grid">' + cards + '</div>' : cards;
+        html += '<div class="' + (g.grid ? 'grid' : 'cards') + '">' + g.items.map(cardHtml).join('') + '</div>';
       });
     }
     $('list').innerHTML = html;
@@ -849,6 +884,11 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
             '. That’s a little before most prayer timetables, so a fresh round is ready when you pray. Your location stays on this phone.'
         : 'The sun doesn’t rise and set here today, so after-prayer dhikr start a new round after a 40-minute break.';
     $('placeBtn').textContent = state.place ? '📍 Update location' : '📍 Use my location';
+
+    $('screenOn').checked = state.screenOn !== false;
+    $('screenInfo').textContent = !('wakeLock' in navigator)
+      ? 'This browser can’t keep the screen on by itself. On iPhone or iPad, set Settings → Display & Brightness → Auto-Lock to Never while you use Tasbeeh.'
+      : 'Uses a little more battery. If the screen still turns off, update your iPhone or iPad, or set Settings → Display & Brightness → Auto-Lock to Never.';
 
     $('deletedWrap').hidden = !state.deleted.length;
     $('deletedList').innerHTML = state.deleted.map(function (it) {
@@ -1145,7 +1185,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   var idleWaiters = [];
   var fails = 0, denials = 0, retryTimer = 0, awayAt = 0, lastHeard = 0, woke = false;
   var micOK = false;     // a listener has started on this page, so the microphone is allowed
-  var wakeLock = null, wakeWanted = false, wakePending = false;
+  var wakeLock = null, wakeWanted = false, wakePending = false, lastWakeTry = 0;
 
   $('lang').value = state.lang;
   $('lang').addEventListener('change', function () {
@@ -1168,16 +1208,26 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   }
 
   // Keep the screen on while voice counting is on
+  // The screen stays on while voice counting is on, and whenever Tasbeeh is open if "Keep the
+  // screen on" is on (the default). The phone drops the lock when the app is hidden, so it's
+  // asked for again when you come back.
   function keepAwake(on) {
+    on = (on || state.screenOn !== false) && !document.hidden;
     wakeWanted = on;
     try {
       if (on && !wakeLock && !wakePending && 'wakeLock' in navigator) {
         wakePending = true;
+        lastWakeTry = Date.now();
         navigator.wakeLock.request('screen').then(function (w) {
           wakePending = false;
           if (!wakeWanted) { w.release().catch(function () {}); return; }
           wakeLock = w;
-          w.addEventListener('release', function () { if (wakeLock === w) wakeLock = null; });
+          w.addEventListener('release', function () {
+            if (wakeLock !== w) return; // we let it go ourselves
+            wakeLock = null;
+            // The phone let it go while it's still wanted: ask again in a moment
+            if (wakeWanted && !document.hidden) setTimeout(function () { keepAwake(voiceOn && !awayAt); }, 1000);
+          });
         }, function () { wakePending = false; });
       } else if (!on && wakeLock) {
         var lock = wakeLock;
@@ -1186,6 +1236,21 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
       }
     } catch (e) { wakePending = false; }
   }
+
+  // Back in the app: ask for the screen again. Some phones only allow it after a tap, so a tap
+  // also asks (at most every 10 seconds).
+  document.addEventListener('visibilitychange', function () { keepAwake(voiceOn && !awayAt); });
+  document.addEventListener('pointerdown', function () {
+    if (!wakeLock && !wakePending && Date.now() - lastWakeTry > 10000) keepAwake(voiceOn && !awayAt);
+  }, true);
+
+  $('screenOn').addEventListener('change', function () {
+    state.screenOn = $('screenOn').checked;
+    save();
+    keepAwake(voiceOn && !awayAt);
+    renderManage();
+    toast(state.screenOn ? 'The screen stays on while Tasbeeh is open' : 'The screen can turn off by itself again');
+  });
 
   // Count each dhikr in a piece of heard text. Longer phrases are matched first; a phrase
   // counts for every dhikr that listens for it (so Astaghfirullah after a prayer also counts
@@ -1648,6 +1713,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
       });
     }
     if (Number(d.supportAskedAt) > 0) out.supportAskedAt = Number(d.supportAskedAt);
+    if (typeof d.screenOn === 'boolean') out.screenOn = d.screenOn;
     return out;
   }
 
@@ -2117,6 +2183,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
   applyTheme();
   renderBackup();
   render();
+  keepAwake(false); // the screen stays on while the app is open (if that setting is on)
   if (migrated) toast('Your earlier counts were loaded ✓');
   // Just updated: tidy the address and say so
   if (/[?&]v=\d+/.test(location.search)) {
