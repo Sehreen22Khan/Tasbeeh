@@ -4,7 +4,7 @@
   1. Never change the storage name: tasbeeh-data-v4
   2. Only ADD new saved fields. Never rename or remove existing ones
      (items, deleted, lang, lastBackup, place, presetsOffered,
-      supporter, theme, days, supportAskedAt, screenOn,
+      supporter, theme, days, supportAskedAt, screenOn, presetWordsV,
       id, name, target, count, words, schedule, round, pastCount, lastAt, preset).
   3. Never reset or overwrite counts when the page loads. The one exception: a dhikr
      the user set to start again (after every prayer / every day) begins a new round
@@ -217,6 +217,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     <button class="btn wide" id="voiceBtn" style="margin-top:10px">🎙️ Start voice counting</button>
     <div class="small" id="voiceStatus" style="margin-top:8px">Keep this app open on screen while it listens.</div>
     <div class="small" id="heard" style="margin-top:4px"></div>
+    <div class="small" id="voiceTip" style="margin-top:6px" hidden><span id="voiceTipText"></span> <button class="linkbtn" id="voiceTipOk">Got it</button></div>
+    <button class="linkbtn" id="voiceLog" style="margin-top:6px;font-size:13px" hidden>📋 Voice not working well? Send us a voice report</button>
   </div>
 
   <div id="counters">
@@ -418,7 +420,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var FREE_FOR_THOSE_IN_NEED = true;
   // ============================================
 
-  var APP_VERSION = '2026-11-29'; // change with every update (see rule 5 at the top)
+  var APP_VERSION = '2026-12-01'; // change with every update (see rule 5 at the top)
   // Exactly what this copy of the app runs, so "Check for updates" can tell when a newer one is online
   var BUILT = {
     script: (document.currentScript && document.currentScript.textContent) || '',
@@ -431,18 +433,19 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // Common adhkar: "match" finds them by name, "words" are what voice mode listens for.
   // More specific phrases come first so they win over shorter ones.
   var KNOWN = [
-    { name: 'SubhanAllahi wa bihamdihi', match: ['bihamdihi', 'وبحمده'],
-      words: ['subhanallahi wa bihamdihi', 'subhanallah wa bihamdihi', 'bihamdihi', 'سبحان الله وبحمده', 'وبحمده'] },
+    { name: 'SubhanAllahi wa bihamdihi', match: ['bihamdi', 'بحمده'],
+      words: ['subhanallahi wa bihamdihi', 'subhanallah wa bihamdihi', 'subhanallahi wa bihamdi', 'subhanallah wa bihamdi',
+        'bihamdihi', 'bihamdi', 'سبحان الله وبحمده', 'سبحان الله بحمده', 'وبحمده', 'بحمده'] },
     { name: 'SubhanAllahil Azeem', match: ['azeem', 'azim', 'العظيم'],
       words: ['subhanallahil azeem', 'subhanallah al azeem', 'azeem', 'azim', 'سبحان الله العظيم', 'العظيم'] },
     { name: 'SubhanAllah', match: ['subhan', 'سبحان'],
       words: ['subhanallah', 'subhan allah', 'subhan', 'سبحان الله', 'سبحان'] },
     { name: 'Alhamdulillah', match: ['hamd', 'الحمد'],
-      words: ['alhamdulillah', 'al hamdulillah', 'hamdulillah', 'الحمد لله', 'الحمدلله', 'الحمد'] },
+      words: ['alhamdulillah', 'al hamdulillah', 'hamdulillah', 'alhamdu', 'الحمد لله', 'الحمدلله', 'الحمد'] },
     { name: 'Allahu Akbar', match: ['akbar', 'takbir', 'اكبر'],
       words: ['allahu akbar', 'allah akbar', 'akbar', 'الله اكبر', 'اكبر'] },
     { name: 'Astaghfirullah', match: ['astaghfir', 'istighfar', 'استغفر'],
-      words: ['astaghfirullah', 'astaghfir', 'استغفر الله', 'استغفر'] },
+      words: ['astaghfirullah', 'astaghfir', 'astagfir', 'استغفر الله', 'استغفر'] },
     { name: 'La ilaha illallah', match: ['ilaha', 'illallah', 'tahlil', 'لااله'],
       words: ['la ilaha illallah', 'ilaha', 'illallah', 'لا اله الا الله', 'لا اله', 'الا الله'] },
     { name: 'Allahumma salli ala Muhammad', match: ['salli', 'salawat', 'durood', 'darood', 'اللهمصل'],
@@ -459,29 +462,33 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var PRESETS = [
     { key: 'prayer-istighfar', schedule: 'prayer', target: 3, name: 'Astaghfirullah',
       ar: 'أَسْتَغْفِرُ اللَّهَ', src: 'Sahih Muslim 591',
-      words: ['astaghfirullah', 'astaghfir', 'استغفر الله', 'استغفر'] },
+      words: ['astaghfirullah', 'astaghfir', 'astagfir', 'استغفر الله', 'استغفر'] },
     { key: 'prayer-tasbih', schedule: 'prayer', target: 33, name: 'SubhanAllah',
       ar: 'سُبْحَانَ اللَّهِ', src: 'Sahih Muslim 596',
       words: ['subhanallah', 'subhan allah', 'subhan', 'سبحان الله', 'سبحان'] },
     { key: 'prayer-tahmid', schedule: 'prayer', target: 33, name: 'Alhamdulillah',
       ar: 'الْحَمْدُ لِلَّهِ', src: 'Sahih Muslim 596',
-      words: ['alhamdulillah', 'al hamdulillah', 'hamdulillah', 'الحمد لله', 'الحمدلله'] },
+      words: ['alhamdulillah', 'al hamdulillah', 'hamdulillah', 'alhamdu', 'الحمد لله', 'الحمدلله', 'الحمد'] },
     { key: 'prayer-takbir', schedule: 'prayer', target: 34, name: 'Allahu Akbar',
       ar: 'اللَّهُ أَكْبَرُ', src: 'Sahih Muslim 596',
       words: ['allahu akbar', 'allah akbar', 'akbar', 'الله اكبر', 'اكبر'] },
     { key: 'daily-tasbih', schedule: 'daily', target: 100, name: 'SubhanAllahi wa bihamdihi',
       ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', src: 'Sahih al-Bukhari 6405 · Sahih Muslim 2691',
-      words: ['subhanallahi wa bihamdihi', 'subhanallah wa bihamdihi', 'bihamdihi', 'سبحان الله وبحمده', 'وبحمده'] },
+      words: ['subhanallahi wa bihamdihi', 'subhanallah wa bihamdihi', 'subhanallahi wa bihamdi', 'subhanallah wa bihamdi',
+        'bihamdihi', 'bihamdi', 'سبحان الله وبحمده', 'سبحان الله بحمده', 'وبحمده', 'بحمده'] },
     { key: 'daily-tahlil', schedule: 'daily', target: 100, name: 'La ilaha illallahu wahdahu la sharika lah',
       short: 'La ilaha illallahu wahdahu…',
       ar: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
       src: 'Sahih al-Bukhari 6403 · Sahih Muslim 2691',
       // "la sharika lah" comes exactly once in each recitation, so each one counts once
-      words: ['la sharika lah', 'la sharika lahu', 'la shareeka lah', 'لا شريك له'] },
+      words: ['la sharika lah', 'la sharika lahu', 'la shareeka lah', 'la sharika', 'la shareeka', 'لا شريك له', 'لا شريك'] },
     { key: 'daily-istighfar', schedule: 'daily', target: 100, name: 'Astaghfirullah wa atubu ilayh',
       ar: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ', src: 'Sahih Muslim 2702 · Sahih al-Bukhari 6307',
-      words: ['astaghfirullah', 'astaghfir', 'استغفر الله', 'استغفر'] }
+      words: ['astaghfirullah', 'astaghfir', 'astagfir', 'استغفر الله', 'استغفر'] }
   ];
+  // Raise this when PRESETS gets new voice words, so they're added to the adhkar already on
+  // people's phones (once: words someone removes afterwards stay removed)
+  var PRESET_WORDS_V = 1;
 
   // Parts of longer adhkar that sound like another dhikr: "wa lahul-hamd" inside the tahlil
   // above is not Alhamdulillah. Voice skips over these instead of counting them.
@@ -758,6 +765,23 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     catch (e) { toast('⚠️ Could not save on this phone'); }
   }
   save(); // old saved data is left untouched, this just writes the new format
+
+  // Add the newer voice words to the sunnah adhkar already on this phone (deleted ones too, in
+  // case they're restored). Words people added themselves are kept.
+  function refreshPresetWords() {
+    if ((state.presetWordsV || 0) >= PRESET_WORDS_V) return;
+    state.items.concat(state.deleted).forEach(function (it) {
+      var p = PRESETS.find(function (x) { return x.key === it.preset; });
+      if (!p || !Array.isArray(it.words)) return;
+      var have = it.words.map(norm);
+      p.words.forEach(function (w) {
+        if (have.indexOf(norm(w)) === -1) { it.words.push(w); have.push(norm(w)); }
+      });
+    });
+    state.presetWordsV = PRESET_WORDS_V;
+    save();
+  }
+  refreshPresetWords();
 
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
 
@@ -1176,16 +1200,29 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var LISTENING = 'Listening… say each dhikr clearly with a short pause.';
   var QUIET = 'Listening… nothing heard for a while. If you’re speaking and nothing shows here, close Tasbeeh fully and open it again.';
   var RESUME_WITHIN = 10 * 60 * 1000; // come back within 10 minutes and voice carries on
-  var MAX_FAILS = 10;                 // failed tries in a row before giving up
+  var MAX_WAIT = 5000;                // longest wait between tries while the microphone keeps failing
   var QUIET_MS = 30000;               // no words for 30 seconds: swap in a fresh listener
 
   var voiceOn = false;   // voice counting is switched on
   var sess = null;       // the listener whose events count; anything older is ignored
   var busy = null;       // the newest recogniser, until it has finished
   var idleWaiters = [];
-  var fails = 0, denials = 0, retryTimer = 0, awayAt = 0, lastHeard = 0, woke = false;
+  var fails = 0, denials = 0, retryTimer = 0, awayAt = 0, lastHeard = 0;
   var micOK = false;     // a listener has started on this page, so the microphone is allowed
   var wakeLock = null, wakeWanted = false, wakePending = false, lastWakeTry = 0;
+  var wakeOK = null;     // the phone agreed to keep the screen on (true), refused (false), not asked yet (null)
+  var lastTouch = Date.now(), offBySelf = false, tipClosed = false;
+
+  // ----- Voice report -----
+  // A short record of what voice counting heard and did. It's kept only in memory on this
+  // phone; "Voice not working well?" shows it, so people can send it to us to see what went wrong.
+  var vlog = [];
+  function vlogAdd(t) {
+    var d = new Date();
+    function two(n) { return ('0' + n).slice(-2); }
+    vlog.push(two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds()) + ' ' + t);
+    if (vlog.length > 80) vlog.shift();
+  }
 
   $('lang').value = state.lang;
   $('lang').addEventListener('change', function () {
@@ -1222,13 +1259,20 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
           wakePending = false;
           if (!wakeWanted) { w.release().catch(function () {}); return; }
           wakeLock = w;
+          if (wakeOK !== true) vlogAdd('screen kept on');
+          wakeOK = true;
           w.addEventListener('release', function () {
             if (wakeLock !== w) return; // we let it go ourselves
             wakeLock = null;
+            vlogAdd('the phone stopped keeping the screen on');
             // The phone let it go while it's still wanted: ask again in a moment
             if (wakeWanted && !document.hidden) setTimeout(function () { keepAwake(voiceOn && !awayAt); }, 1000);
           });
-        }, function () { wakePending = false; });
+        }, function (e) {
+          wakePending = false;
+          if (wakeOK !== false) vlogAdd('the phone won’t keep the screen on: ' + (e && e.name || 'refused'));
+          wakeOK = false;
+        });
       } else if (!on && wakeLock) {
         var lock = wakeLock;
         wakeLock = null;
@@ -1241,6 +1285,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // also asks (at most every 10 seconds).
   document.addEventListener('visibilitychange', function () { keepAwake(voiceOn && !awayAt); });
   document.addEventListener('pointerdown', function () {
+    lastTouch = Date.now();
     if (!wakeLock && !wakePending && Date.now() - lastWakeTry > 10000) keepAwake(voiceOn && !awayAt);
   }, true);
 
@@ -1339,11 +1384,14 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       markIdle(r);
       if (live()) h.end();
     }
-    r.onstart = function () { micOK = true; denials = 0; if (live() && h.start) h.start(); };
-    r.onaudiostart = function () { if (live() && h.audio) h.audio(); };
+    r.onstart = function () { micOK = true; denials = 0; if (live()) { vlogAdd('started'); if (h.start) h.start(); } };
+    r.onaudiostart = function () { if (live()) { vlogAdd('sound coming in'); if (h.audio) h.audio(); } };
     r.onresult = function (e) { if (live()) h.result(e); };
-    r.onerror = function (e) { if (live()) h.error(e.error || 'unknown'); setTimeout(finish, 600); };
-    r.onend = finish;
+    r.onerror = function (e) {
+      if (live()) { vlogAdd('error: ' + (e.error || 'unknown') + (e.message ? ' (' + e.message + ')' : '')); h.error(e.error || 'unknown'); }
+      setTimeout(finish, 600);
+    };
+    r.onend = function () { if (live()) vlogAdd('ended after ' + ((Date.now() - s.t0) / 1000).toFixed(1) + 's'); finish(); };
     busy = r;
     try { r.start(); }
     catch (err) { over = true; markIdle(r); throw err; }
@@ -1367,29 +1415,36 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // ----- Counting -----
   function startVoice() {
     if (!SR) { vstatus('Voice counting is not supported in this browser.'); return; }
-    if (!state.items.some(function (i) { return i.count < i.target && i.words.length; })) {
-      vstatus('Add a dhikr with voice words first (Manage dhikr).');
+    if (rollover()) render();
+    var withWords = state.items.filter(function (i) { return i.words.length; });
+    if (!withWords.length) { vstatus('Add a dhikr with voice words first (Manage dhikr).'); return; }
+    if (!withWords.some(function (i) { return i.count < i.target; })) {
+      vstatus('Everything with voice words is already complete. MashaAllah! Add a dhikr or start a new round.');
       return;
     }
     cancelRecording();
     voiceOn = true;
     awayAt = 0;
-    fails = 0; denials = 0; woke = false;
+    fails = 0; denials = 0;
     lastHeard = Date.now();
     $('heard').textContent = '';
     setVoiceUI();
     keepAwake(true);
     vstatus('Starting the microphone…');
+    vlogAdd('voice on, ' + (state.lang || 'ar-SA') + ', ' + withWords.length + ' dhikr with voice words');
+    $('voiceLog').hidden = false;
     listen();
   }
 
   function stopVoice(msg) {
+    if (voiceOn) vlogAdd('voice off' + (msg ? ': ' + msg : ''));
     voiceOn = false;
     awayAt = 0;
     clearTimeout(retryTimer);
     if (sess && sess.kind === 'count') closeSession();
     setVoiceUI();
     keepAwake(false);
+    $('voiceTip').hidden = true;
     vstatus(msg || 'Stopped.');
   }
 
@@ -1417,6 +1472,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       } catch (err) {
         sess = null;
         s.err = 'start';
+        vlogAdd('could not start: ' + (err && (err.name || err.message) || err));
         retry(s);
         return;
       }
@@ -1429,6 +1485,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function gotAudio(s) {
     if (s.audio) return;
     s.audio = true;
+    if (fails) lastHeard = Date.now(); // working again after failures: a fresh 30 seconds before "nothing heard"
     vstatus(Date.now() - lastHeard > QUIET_MS ? QUIET : LISTENING);
     quietWatch(s);
   }
@@ -1436,6 +1493,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // No words for a while: swap in a fresh listener, in case this one quietly stopped working
   function quietWatch(s) {
     watch(s, QUIET_MS, function () {
+      vlogAdd('no words for 30s: fresh listener');
       closeSession();
       vstatus(QUIET);
       retryTimer = setTimeout(listen, 300);
@@ -1443,7 +1501,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   function onVoiceResult(s, e) {
-    var last = '', lastFinal = false;
+    var last = '', lastFinal = false, added = false;
     for (var i = 0; i < e.results.length; i++) {
       var alt = e.results[i][0];
       var tr = alt && alt.transcript || '';
@@ -1452,20 +1510,25 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       var prev = s.counted[i] || (s.counted[i] = {});
       Object.keys(m).forEach(function (id) {
         var d = m[id] - (prev[id] || 0);
-        if (d > 0) { prev[id] = m[id]; addCount(id, d, 'voice'); }
+        if (d > 0) { prev[id] = m[id]; if (addCount(id, d, 'voice')) added = true; }
       });
     }
     last = last.trim();
     if (!last) return;
     // Words arrived, so the microphone and the recogniser are working
     s.heard = s.audio = true;
-    fails = 0; woke = false;
+    fails = 0;
     lastHeard = Date.now();
     quietWatch(s);
     vstatus(LISTENING);
-    var none = lastFinal && !Object.keys(matchCounts(last)).length;
+    var ids = Object.keys(matchCounts(last));
+    var none = lastFinal && !ids.length;
+    // Say so when the words only match counters that are already complete (e.g. SubhanAllah 33
+    // after a prayer), instead of quietly not counting
+    var full = !added && ids.length && ids.every(function (id) { var it = find(id); return !it || it.count >= it.target; });
+    if (lastFinal) vlogAdd('heard “' + last.slice(-40) + '”' + (none ? ' (no match)' : full ? ' (complete)' : ''));
     if (last.length > 90) last = '…' + last.slice(-90);
-    $('heard').textContent = 'Heard: “' + last + '”' + (none ? ' — not recognised' : '');
+    $('heard').textContent = 'Heard: “' + last + '”' + (none ? ' — not recognised' : full ? ' — already complete ✓' : '');
   }
 
   function onVoiceError(s, code) {
@@ -1489,31 +1552,35 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     sess = null;
     if (!voiceOn) return;
     if (document.hidden) { pauseVoice(); return; }
-    // It heard words, or the microphone ran normally for a while: carry straight on
-    if (s.heard || s.err === 'no-speech' || (s.audio && Date.now() - s.t0 >= 5000)) {
-      fails = 0; woke = false;
-      retryTimer = setTimeout(listen, 250);
+    var hard = s.err === 'audio-capture' || s.err === 'network' || s.err === 'not-allowed' || s.err === 'service-not-allowed';
+    var quick = Date.now() - s.t0 < 1500;
+    // It heard words, or the microphone ran and the listener simply finished (Android ends a
+    // listener after every pause): start the next one straight away so no words are missed
+    if (s.heard || (s.audio && !hard && !quick)) {
+      fails = 0;
+      vlogAdd('end (fine)' + (s.err ? ' after ' + s.err : ''));
+      retryTimer = setTimeout(listen, 50);
     } else {
       retry(s);
     }
   }
 
-  // The listener stopped without hearing anything: try again, waiting a little longer each
-  // time (0.3s, 0.6s, 1.2s … up to 4s) so a busy microphone gets the chance to free up
+  // The listener failed: try again, waiting a little longer each time (0.3s, 0.6s, 1.2s … up
+  // to 5s) so a busy microphone gets the chance to free up. It never gives up by itself while
+  // the app is open; only a refused microphone, or tapping Stop, ends voice counting.
   function retry(s) {
     if (!voiceOn) return;
     if (document.hidden) { pauseVoice(); return; }
     fails++;
-    if (fails >= MAX_FAILS) {
-      stopVoice(s.err === 'network'
-        ? 'Voice can’t connect. Check your internet connection, then tap Start.'
-        : 'Voice keeps getting cut off. Close other apps that use the microphone, then tap Start. Still not working? Close Tasbeeh fully and open it again.');
-      return;
-    }
-    vstatus(problem(s.err) + ' Trying again…');
-    if (fails === 3 && !woke && micOK) {
-      woke = true;
+    var wait = Math.min(MAX_WAIT, 300 * Math.pow(2, fails - 1));
+    vlogAdd('failed (' + (s.err || 'no sound') + '), try ' + fails + ' in ' + (wait / 1000) + 's');
+    vstatus(fails < 8 ? problem(s.err) + ' Trying again…'
+      : s.err === 'network' ? 'No connection for voice. Still trying… Check your internet, or tap Stop.'
+        : 'The microphone keeps getting cut off. Still trying… Close other apps that use the microphone, or tap Stop.');
+    // Now and then, ask for the microphone directly: after another app had it, that wakes it up
+    if (micOK && (fails === 3 || fails % 15 === 0)) {
       wakeMic(function (err) {
+        vlogAdd('microphone check: ' + (err || 'ok'));
         if (!voiceOn || awayAt || sess || document.hidden) return;
         if (err === 'NotAllowedError') { stopVoice('Microphone access is blocked. Allow it in Settings, then tap Start.'); return; }
         if (err === 'NotReadableError' || err === 'AbortError') vstatus('Another app may be using the microphone. Trying again…');
@@ -1521,7 +1588,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       });
       return;
     }
-    retryTimer = setTimeout(listen, Math.min(4000, 300 * Math.pow(2, fails - 1)));
+    retryTimer = setTimeout(listen, wait);
   }
 
   function problem(err) {
@@ -1549,7 +1616,12 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // Leaving the app: the phone takes the microphone away, so stop cleanly and carry on later
   function pauseVoice() {
     if (!voiceOn) return;
-    if (!awayAt) awayAt = Date.now();
+    if (!awayAt) {
+      awayAt = Date.now();
+      // Nobody had touched the screen for a while, so it most likely turned itself off
+      offBySelf = awayAt - lastTouch > 14000;
+      vlogAdd('paused: ' + (offBySelf ? 'the screen turned off' : 'left the app'));
+    }
     clearTimeout(retryTimer);
     if (sess && sess.kind === 'count') closeSession();
     keepAwake(false);
@@ -1562,15 +1634,74 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       stopVoice('Voice stopped while you were away. Tap Start to continue.');
       return;
     }
+    vlogAdd('back after ' + Math.round((Date.now() - awayAt) / 1000) + 's');
     awayAt = 0;
-    fails = 0; denials = 0; woke = false;
+    fails = 0; denials = 0;
     lastHeard = Date.now();
     keepAwake(true);
     vstatus('Starting the microphone again…');
+    if (offBySelf && !tipClosed) showScreenTip();
+    offBySelf = false;
     clearTimeout(retryTimer);
     // Give the phone a moment to hand the microphone back before asking for it
     retryTimer = setTimeout(listen, 800);
   }
+
+  // The screen turning off pauses voice counting, so say how to keep it on
+  function showScreenTip() {
+    var ua = navigator.userAgent;
+    var apple = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    $('voiceTipText').textContent = '💡 The screen turned off, which pauses voice counting. ' +
+      (apple ? 'To keep it on: Settings → Display & Brightness → Auto-Lock → Never. Low Power Mode also turns the screen off after 30 seconds.'
+        : /Android/.test(ua) ? 'To keep it on longer: Settings → Display → Screen timeout.'
+          : 'Set a longer screen timeout in your device’s settings to keep it on.');
+    $('voiceTip').hidden = false;
+  }
+  $('voiceTipOk').addEventListener('click', function () { tipClosed = true; $('voiceTip').hidden = true; });
+
+  // What voice counting heard and did, to send to us when it isn't working well
+  function voiceReport() {
+    var standalone = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    return 'Tasbeeh voice report, version ' + APP_VERSION + '\n' +
+      new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC · ' + (standalone ? 'home screen app' : 'browser') +
+      ' · voice ' + (state.lang || 'ar-SA') + ' · keep screen on: ' +
+      (!('wakeLock' in navigator) ? 'not supported' : wakeOK === true ? 'yes' : wakeOK === false ? 'refused' : 'not asked') + '\n' +
+      navigator.userAgent + '\n' +
+      state.items.filter(function (it) { return it.words.length; })
+        .map(function (it) { return it.name + ' ' + it.count + '/' + it.target; }).join(' · ') + '\n\n' +
+      (vlog.length ? vlog.join('\n') : 'Nothing logged yet.');
+  }
+
+  $('voiceLog').addEventListener('click', function () {
+    var text = voiceReport();
+    var wa = waNumber ? 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Tasbeeh app — A problem:\n\nVoice counting isn’t working well.\n\n' + text) : '';
+    var link = wa || suggestLink;
+    openModal(
+      '<h3>Voice report</h3><div class="small">This shows what voice counting heard and did on this phone, and nothing else. ' +
+      (wa ? 'Send it to us on WhatsApp' : link ? 'Copy it and send it to us in the Suggestions group on WhatsApp' : 'Copy it and send it to us') +
+      ', with a few words on what went wrong, so we can fix it.</div>' +
+      '<textarea id="vrText" readonly style="margin-top:8px;min-height:180px">' + esc(text) + '</textarea>' +
+      '<div class="row" style="margin-top:12px">' +
+      '<button class="btn secondary" id="mCancel" style="flex:1">Close</button>' +
+      '<button class="btn" id="mOk" style="flex:1">Copy</button></div>' +
+      (link ? '<a class="btn secondary wide" id="vrSend" target="_blank" rel="noopener" style="margin-top:8px">' +
+        (wa ? 'Send on WhatsApp' : 'Open Suggestions group') + '</a>' : '')
+    );
+    if (link) $('vrSend').href = link;
+    $('mCancel').onclick = closeModal;
+    $('mOk').onclick = function () {
+      function manual() {
+        var ta = $('vrText');
+        ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        toast(ok ? 'Voice report copied' : 'Select all the text and tap Copy');
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { toast('Voice report copied'); }, manual);
+      } else manual();
+    };
+  });
 
   $('voiceBtn').addEventListener('click', function () {
     if (voiceOn) stopVoice(); else startVoice();
@@ -1714,6 +1845,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     }
     if (Number(d.supportAskedAt) > 0) out.supportAskedAt = Number(d.supportAskedAt);
     if (typeof d.screenOn === 'boolean') out.screenOn = d.screenOn;
+    if (Number(d.presetWordsV) > 0) out.presetWordsV = Math.floor(Number(d.presetWordsV));
     return out;
   }
 
@@ -1785,6 +1917,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     if (voiceOn) stopVoice();
     state = next;
     hist = [];
+    refreshPresetWords(); // a backup from an older version gets the newer voice words too
     rollover();
     applyTheme();
     save();
