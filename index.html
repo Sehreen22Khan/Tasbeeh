@@ -4,7 +4,7 @@
   1. Never change the storage name: tasbeeh-data-v4
   2. Only ADD new saved fields. Never rename or remove existing ones
      (items, deleted, lang, lastBackup, place, presetsOffered,
-      supporter, theme, days, supportAskedAt, screenOn, presetWordsV,
+      supporter, theme, days, supportAskedAt, screenOn, uiLang, presetWordsV,
       id, name, target, count, words, schedule, round, pastCount, lastAt, preset).
   3. Never reset or overwrite counts when the page loads. The one exception: a dhikr
      the user set to start again (after every prayer / every day) begins a new round
@@ -46,7 +46,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d9b46c' stroke-opacity='.06'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"),
     radial-gradient(ellipse at 50% -10%,var(--glow) 0%,transparent 60%),var(--bg)}
-header{padding:calc(env(safe-area-inset-top) + 18px) 16px 6px;text-align:center}
+header{position:relative;padding:calc(env(safe-area-inset-top) + 18px) 16px 6px;text-align:center}
+.langbtn{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:calc(14px + env(safe-area-inset-right));border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);color:var(--gold2);font:inherit;font-size:14px;line-height:1.3;padding:6px 12px;touch-action:manipulation}
+html[dir="rtl"] .langbtn{right:auto;left:calc(14px + env(safe-area-inset-left))}
+/* Urdu: room for Nastaliq, and the sunnah adhkar names in the Arabic face */
+html[lang="ur"] body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",sans-serif;line-height:1.6}
+html[lang="ur"] .small,html[lang="ur"] p,html[lang="ur"] label,html[lang="ur"] li{line-height:2}
+html[lang="ur"] .btn,html[lang="ur"] .tabs button,html[lang="ur"] .of{line-height:1.8}
+.ar-name{font-family:"Geeza Pro","Noto Naskh Arabic","Amiri",serif;line-height:1.6}
 header .ar{font-size:34px;color:var(--gold);line-height:1.2;font-family:"Geeza Pro","Noto Naskh Arabic","Amiri",serif}
 header h1{margin:2px 0 0;font-size:13px;font-weight:600;letter-spacing:.35em;text-transform:uppercase;color:var(--muted)}
 .tabs{display:flex;gap:6px;max-width:560px;margin:14px auto 0;padding:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px}
@@ -57,7 +64,7 @@ h2{margin:0 0 6px;font-size:20px;color:var(--gold2)}
 h3{margin:18px 0 6px;font-size:16px;color:var(--gold2)}
 p{line-height:1.5}
 .panel{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.tap{display:block;width:100%;text-align:left;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;font:inherit;color:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:130px}
+.tap{display:block;width:100%;text-align:start;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px;font:inherit;color:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:130px}
 .tap:active{transform:scale(.985);background:var(--press)}
 .tap .name{font-size:18px;font-weight:600}
 .tap .count{font-size:46px;font-weight:700;color:var(--gold2);font-variant-numeric:tabular-nums;margin:4px 0}
@@ -70,7 +77,7 @@ p{line-height:1.5}
 .tap .src{font-size:11px;color:var(--muted);margin-top:8px}
 .group{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px 4px 8px;font-size:14px;font-weight:600;color:var(--gold2)}
 .group:first-child{margin-top:4px}
-.group .small{font-weight:400;text-align:right}
+.group .small{font-weight:400;text-align:end}
 .hint{margin:-4px 4px 10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .grid .tap{margin:0;min-height:0;padding:14px}
@@ -92,10 +99,10 @@ textarea{min-height:110px;resize:vertical;font-size:14px}
 input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:var(--field);color:var(--text)}
 input::placeholder,textarea::placeholder{color:var(--hint)}
 .hold{position:relative;overflow:hidden;width:100%;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.hold .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(224,90,99,.35)}
+.hold .fill{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:rgba(224,90,99,.35)}
 .hold .lbl{position:relative}
 .item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);gap:8px}
-.item .btn{padding:9px 12px}
+.item .btn{padding:9px 12px;white-space:nowrap}
 .small{font-size:13px;color:var(--muted);line-height:1.45}
 .empty{text-align:center;color:var(--muted);padding:24px 8px}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -105,7 +112,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f1e7cf;color:#1b1407;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 #toast.show{opacity:1}
 .badge{display:inline-block;margin-top:6px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--gold2)}
-.perks{margin:8px 0 12px;padding-left:20px;font-size:14px;line-height:1.5}
+.perks{margin:8px 0 12px;padding-inline-start:20px;font-size:14px;line-height:1.5}
 .perks li{margin:4px 0}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kpi{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -116,7 +123,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
 .readout b{color:var(--text)}
 .plot{position:relative;display:flex;align-items:flex-end;height:110px;margin-top:20px;border-bottom:1px solid rgba(255,255,255,.14)}
 .gline{position:absolute;left:0;right:0;top:0;border-top:1px solid rgba(255,255,255,.07)}
-.gline span{position:absolute;right:0;bottom:2px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gline span{position:absolute;inset-inline-end:0;bottom:2px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;border:0;background:none;padding:0 1px;font:inherit}
 .col .b{width:100%;max-width:24px;background:var(--bar);border-radius:4px 4px 0 0}
 .col:hover .b,.col:focus-visible .b,.col.sel .b{background:var(--gold2)}
@@ -124,7 +131,7 @@ input::placeholder,textarea::placeholder{color:var(--hint)}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
 .days{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
 .days td{padding:5px 0;border-top:1px solid var(--line)}
-.days td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.days td:last-child{text-align:end;font-variant-numeric:tabular-nums}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .sw{width:60px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:0;text-align:center}
 .sw i{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line)}
@@ -169,7 +176,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   header .ar{font-size:24px}
   header h1{margin:0}
   header .badge{margin:0}
-  header .tabs{flex:1;max-width:420px;margin:0 0 0 auto}
+  header .tabs{flex:1;max-width:420px;margin:0;margin-inline-start:auto}
+  .langbtn{position:static}
   .focus .fname{font-size:18px}
   .focus .far{font-size:20px}
   .focus .fcount{font-size:72px}
@@ -181,6 +189,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   try {
     var t = JSON.parse(localStorage.getItem('tasbeeh-data-v4'));
     if (t && t.supporter && t.theme) document.documentElement.setAttribute('data-theme', t.theme);
+    if ((t && t.uiLang) === 'ur' || (!(t && t.uiLang) && /^ur\b/i.test(navigator.language || ''))) {
+      document.documentElement.lang = 'ur';
+      document.documentElement.dir = 'rtl';
+    }
   } catch (e) {}
 </script>
 </head>
@@ -188,37 +200,39 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 <header>
   <div class="ar">تسبيح</div>
   <h1>Tasbeeh</h1>
-  <div class="badge" id="badge" hidden>⭐ Supporter</div>
+  <div class="badge" id="badge" hidden data-t>⭐ Supporter</div>
+  <button class="langbtn" id="langBtn" type="button" data-ta aria-label="Change the app’s language">اردو</button>
   <nav class="tabs">
-    <button id="tabCounter" class="on">📿 Counter</button>
-    <button id="tabFeedback">💚 Support</button>
+    <button id="tabCounter" class="on" data-t>📿 Counter</button>
+    <button id="tabFeedback" data-t>💚 Support</button>
   </nav>
 </header>
 
 <main>
 <section id="counterView">
   <div class="panel update" id="updateBar" hidden>
-    <b>✨ A new version of Tasbeeh is ready</b>
-    <div class="small" style="margin-top:4px">Your counts are kept safe. It only takes a moment.</div>
+    <b data-t>✨ A new version of Tasbeeh is ready</b>
+    <div class="small" style="margin-top:4px" data-t>Your counts are kept safe. It only takes a moment.</div>
     <div class="row">
-      <button class="btn" id="updateNow" style="flex:1">Update now</button>
-      <button class="btn secondary" id="updateLater" style="flex:1">Later</button>
+      <button class="btn" id="updateNow" style="flex:1" data-t>Update now</button>
+      <button class="btn secondary" id="updateLater" style="flex:1" data-t>Later</button>
     </div>
   </div>
 
   <div class="panel">
     <div class="row">
-      <strong style="flex:1">🎙️ Voice counting</strong>
+      <strong style="flex:1" data-t>🎙️ Voice counting</strong>
       <select id="lang" style="width:auto">
-        <option value="ar-SA">Arabic</option>
-        <option value="en-US">English</option>
+        <option value="ar-SA" data-t>Arabic</option>
+        <option value="ur-PK" data-t>Urdu</option>
+        <option value="en-US" data-t>English</option>
       </select>
     </div>
     <button class="btn wide" id="voiceBtn" style="margin-top:10px">🎙️ Start voice counting</button>
     <div class="small" id="voiceStatus" style="margin-top:8px">Keep this app open on screen while it listens.</div>
     <div class="small" id="heard" style="margin-top:4px"></div>
-    <div class="small" id="voiceTip" style="margin-top:6px" hidden><span id="voiceTipText"></span> <button class="linkbtn" id="voiceTipOk">Got it</button></div>
-    <button class="linkbtn" id="voiceLog" style="margin-top:6px;font-size:13px" hidden>📋 Voice not working well? Send us a voice report</button>
+    <div class="small" id="voiceTip" style="margin-top:6px" hidden><span id="voiceTipText"></span> <button class="linkbtn" id="voiceTipOk" data-t>Got it</button></div>
+    <button class="linkbtn" id="voiceLog" style="margin-top:6px;font-size:13px" hidden data-t>📋 Voice not working well? Send us a voice report</button>
   </div>
 
   <div id="counters">
@@ -228,42 +242,42 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   <div class="panel">
     <div class="small" id="lastAction">Nothing to undo yet.</div>
-    <button class="btn secondary hold" id="undoBtn" style="margin-top:8px"><span class="fill"></span><span class="lbl">Press and hold to undo</span></button>
+    <button class="btn secondary hold" id="undoBtn" style="margin-top:8px"><span class="fill"></span><span class="lbl" data-t>Press and hold to undo</span></button>
   </div>
 
   <button class="btn secondary wide" id="manageBtn">⚙️ Manage dhikr (add, edit, delete)</button>
 
   <div class="panel" id="managePanel" hidden style="margin-top:12px">
-    <h3 style="margin-top:0">Add a dhikr</h3>
-    <label for="newName">Name</label>
-    <input id="newName" placeholder="e.g. SubhanAllah" autocomplete="off">
-    <label for="newTarget">Target</label>
-    <input id="newTarget" type="text" inputmode="numeric" placeholder="e.g. 200000" autocomplete="off">
-    <label for="newSched">Schedule</label>
+    <h3 style="margin-top:0" data-t>Add a dhikr</h3>
+    <label for="newName" data-t>Name</label>
+    <input id="newName" dir="auto" placeholder="e.g. SubhanAllah" data-tp autocomplete="off">
+    <label for="newTarget" data-t>Target</label>
+    <input id="newTarget" type="text" inputmode="numeric" placeholder="e.g. 200000" data-tp autocomplete="off">
+    <label for="newSched" data-t>Schedule</label>
     <select id="newSched"></select>
-    <label for="newWords">Voice words (separated by commas)</label>
+    <label for="newWords" data-t>Voice words (separated by commas)</label>
     <div class="row">
-      <input id="newWords" placeholder="Filled in for common adhkar" autocomplete="off">
+      <input id="newWords" dir="auto" placeholder="Filled in for common adhkar" data-tp autocomplete="off">
       <button class="btn secondary" id="newRec" type="button" style="white-space:nowrap">🎙️ Record</button>
     </div>
-    <div class="small" style="margin-top:6px">Voice mode listens for these words. Tap <b>Record</b> and say the dhikr once, and it saves exactly how your phone hears it.</div>
-    <button class="btn wide" id="addBtn" style="margin-top:12px">Add dhikr</button>
+    <div class="small" style="margin-top:6px" data-t>Voice mode listens for these words. Tap <b>Record</b> and say the dhikr once, and it saves exactly how your phone hears it.</div>
+    <button class="btn wide" id="addBtn" style="margin-top:12px" data-t>Add dhikr</button>
 
-    <h3>Your dhikr</h3>
+    <h3 data-t>Your dhikr</h3>
     <div id="manageList"></div>
-    <button class="btn secondary wide" id="addPresets" style="margin-top:10px" hidden>📖 Add the sunnah adhkar (after every prayer &amp; daily)</button>
+    <button class="btn secondary wide" id="addPresets" style="margin-top:10px" hidden data-t>📖 Add the sunnah adhkar (after every prayer &amp; daily)</button>
 
-    <h3>Prayer times</h3>
+    <h3 data-t>Prayer times</h3>
     <div class="small" id="placeInfo"></div>
     <button class="btn secondary" id="placeBtn" style="margin-top:8px">📍 Use my location</button>
 
-    <h3>Screen</h3>
-    <label class="check"><input type="checkbox" id="screenOn"> Keep the screen on while Tasbeeh is open</label>
+    <h3 data-t>Screen</h3>
+    <label class="check"><input type="checkbox" id="screenOn"> <span data-t>Keep the screen on while Tasbeeh is open</span></label>
     <div class="small" id="screenInfo"></div>
 
     <div id="deletedWrap">
-      <h3>Recently deleted</h3>
-      <div class="small">Deleted dhikr keep their counts here and can be restored.</div>
+      <h3 data-t>Recently deleted</h3>
+      <div class="small" data-t>Deleted dhikr keep their counts here and can be restored.</div>
       <div id="deletedList"></div>
     </div>
   </div>
@@ -271,40 +285,40 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   <button class="btn secondary wide" id="backupBtn" style="margin-top:12px">💾 Backup &amp; restore</button>
 
   <div class="panel" id="backupPanel" hidden style="margin-top:12px">
-    <h3 style="margin-top:0">Save a backup</h3>
-    <div class="small">Saves all your counts as text. Choose <b>Notes</b> (or Copy) in the share menu and keep it safe.</div>
-    <button class="btn wide" id="makeBackup" style="margin-top:10px">Save a backup</button>
+    <h3 style="margin-top:0" data-t>Save a backup</h3>
+    <div class="small" data-t>Saves all your counts as text. Choose <b>Notes</b> (or Copy) in the share menu and keep it safe.</div>
+    <button class="btn wide" id="makeBackup" style="margin-top:10px" data-t>Save a backup</button>
 
-    <h3>Restore from a backup</h3>
-    <div class="small">Paste the whole backup text here.</div>
-    <textarea id="restoreText" placeholder="Paste your backup here" autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:6px"></textarea>
-    <button class="btn secondary wide" id="restoreBtn" style="margin-top:10px">Restore from backup</button>
-    <button class="btn secondary wide" id="undoRestore" style="margin-top:10px" hidden>↩︎ Undo last restore</button>
+    <h3 data-t>Restore from a backup</h3>
+    <div class="small" data-t>Paste the whole backup text here.</div>
+    <textarea id="restoreText" dir="ltr" placeholder="Paste your backup here" data-tp autocomplete="off" autocorrect="off" spellcheck="false" style="margin-top:6px"></textarea>
+    <button class="btn secondary wide" id="restoreBtn" style="margin-top:10px" data-t>Restore from backup</button>
+    <button class="btn secondary wide" id="undoRestore" style="margin-top:10px" hidden data-t>↩︎ Undo last restore</button>
   </div>
 
   <button class="btn secondary wide" id="extrasBtn" style="margin-top:12px">⭐ Supporter extras</button>
 
   <div class="panel" id="extrasPanel" hidden style="margin-top:12px">
     <div id="extrasLocked">
-      <h3 style="margin-top:0">⭐ Supporter extras</h3>
-      <div class="small">A thank-you for supporting Tasbeeh. Every dhikr feature stays free for everyone.</div>
+      <h3 style="margin-top:0" data-t>⭐ Supporter extras</h3>
+      <div class="small" data-t>A thank-you for supporting Tasbeeh. Every dhikr feature stays free for everyone.</div>
       <ul class="perks">
-        <li>📈 <b>Progress</b>: your daily totals for the last 30 days and your streak</li>
-        <li>⛶ <b>Focus mode</b>: one dhikr on the whole screen, tap anywhere to count</li>
-        <li>🎨 <b>Themes</b>: Midnight, Maroon, Violet and Black</li>
+        <li data-t>📈 <b>Progress</b>: your daily totals for the last 30 days and your streak</li>
+        <li data-t>⛶ <b>Focus mode</b>: one dhikr on the whole screen, tap anywhere to count</li>
+        <li data-t>🎨 <b>Themes</b>: Midnight, Maroon, Violet and Black</li>
       </ul>
-      <button class="btn wide" data-how>💚 How to unlock</button>
+      <button class="btn wide" data-how data-t>💚 How to unlock</button>
     </div>
     <div id="extrasOpen" hidden>
-      <h3 style="margin-top:0">📈 Progress</h3>
+      <h3 style="margin-top:0" data-t>📈 Progress</h3>
       <div id="progress"></div>
-      <h3>⛶ Focus mode</h3>
-      <div class="small">One dhikr on the whole screen. Tap anywhere to count.</div>
+      <h3 data-t>⛶ Focus mode</h3>
+      <div class="small" data-t>One dhikr on the whole screen. Tap anywhere to count.</div>
       <div class="row" style="margin-top:8px">
-        <select id="focusPick" aria-label="Dhikr for focus mode"></select>
-        <button class="btn" id="focusGo" style="white-space:nowrap">Start</button>
+        <select id="focusPick" aria-label="Dhikr for focus mode" data-ta></select>
+        <button class="btn" id="focusGo" style="white-space:nowrap" data-t>Start</button>
       </div>
-      <h3>🎨 Theme</h3>
+      <h3 data-t>🎨 Theme</h3>
       <div class="swatches" id="themes"></div>
     </div>
   </div>
@@ -312,83 +326,83 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
 <section id="feedbackView" hidden>
   <div class="panel" id="supportCard">
-    <h2>💚 Support Tasbeeh</h2>
-    <p class="small">Tasbeeh is free, with no ads, and every dhikr feature stays free for everyone. If it benefits you, please support it. Monthly support helps most, because it lets us keep improving Tasbeeh.</p>
-    <a class="btn wide" id="supportBtn" target="_blank" rel="noopener">💚 Support Tasbeeh</a>
-    <div class="small" id="supportSoon" hidden>Ways to support are coming soon, in shā’ Allāh.</div>
-    <p class="small">As a thank-you, supporters get ⭐ extras: progress and streaks, focus mode, and themes.</p>
+    <h2 data-t>💚 Support Tasbeeh</h2>
+    <p class="small" data-t>Tasbeeh is free, with no ads, and every dhikr feature stays free for everyone. If it benefits you, please support it. Monthly support helps most, because it lets us keep improving Tasbeeh.</p>
+    <a class="btn wide" id="supportBtn" target="_blank" rel="noopener" data-t>💚 Support Tasbeeh</a>
+    <div class="small" id="supportSoon" hidden data-t>Ways to support are coming soon, in shā’ Allāh.</div>
+    <p class="small" data-t>As a thank-you, supporters get ⭐ extras: progress and streaks, focus mode, and themes.</p>
     <div id="codeBox">
-      <label for="codeIn">Have a supporter code?</label>
+      <label for="codeIn" data-t>Have a supporter code?</label>
       <div class="row">
-        <input id="codeIn" placeholder="TASBEEH-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-        <button class="btn secondary" id="codeBtn">Unlock</button>
+        <input id="codeIn" dir="ltr" placeholder="TASBEEH-XXXX-XXXX" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+        <button class="btn secondary" id="codeBtn" data-t>Unlock</button>
       </div>
-      <button class="linkbtn" id="freeBtn" style="margin-top:12px">Can’t afford it right now? Unlock the extras for free.</button>
+      <button class="linkbtn" id="freeBtn" style="margin-top:12px" data-t>Can’t afford it right now? Unlock the extras for free.</button>
     </div>
     <div class="small" id="supporterNote" hidden>⭐ Your extras are unlocked. JazakAllahu khayran for supporting Tasbeeh!</div>
-    <p class="small" style="margin-bottom:0">Tasbeeh isn’t a registered charity, so please don’t give zakat here.</p>
+    <p class="small" style="margin-bottom:0" data-t>Tasbeeh isn’t a registered charity, so please don’t give zakat here.</p>
   </div>
 
   <div class="panel">
-    <h2>Feedback &amp; updates</h2>
-    <p class="small" style="margin:0">Tasbeeh is free, with no ads. Your ideas help it keep getting better.</p>
+    <h2 data-t>Feedback &amp; updates</h2>
+    <p class="small" style="margin:0" data-t>Tasbeeh is free, with no ads. Your ideas help it keep getting better.</p>
     <div class="row" style="margin-top:12px">
       <span class="small" id="versionLine" style="flex:1"></span>
-      <button class="btn secondary" id="checkUpdates" style="white-space:nowrap">🔄 Check for updates</button>
+      <button class="btn secondary" id="checkUpdates" style="white-space:nowrap" data-t>🔄 Check for updates</button>
     </div>
     <div class="small" id="updateStatus" style="margin-top:8px" aria-live="polite"></div>
   </div>
 
   <div class="panel" id="suggestCard">
-    <h3 style="margin-top:0">💡 Suggest an improvement</h3>
+    <h3 style="margin-top:0" data-t>💡 Suggest an improvement</h3>
     <div id="suggestForm">
-      <label for="fbType">What is it about?</label>
+      <label for="fbType" data-t>What is it about?</label>
       <select id="fbType">
-        <option>An idea</option>
-        <option>A problem</option>
-        <option>Something else</option>
+        <option data-t>An idea</option>
+        <option data-t>A problem</option>
+        <option data-t>Something else</option>
       </select>
-      <label for="fbText">Your message</label>
-      <textarea id="fbText" placeholder="Tell us what would make the app better…"></textarea>
-      <button class="btn wide" id="fbSend" style="margin-top:10px">Send on WhatsApp</button>
-      <div class="small" style="margin-top:6px">Opens WhatsApp with your message ready, so you just tap send.</div>
+      <label for="fbText" data-t>Your message</label>
+      <textarea id="fbText" dir="auto" placeholder="Tell us what would make the app better…" data-tp></textarea>
+      <button class="btn wide" id="fbSend" style="margin-top:10px" data-t>Send on WhatsApp</button>
+      <div class="small" style="margin-top:6px" data-t>Opens WhatsApp with your message ready, so you just tap send.</div>
     </div>
     <div id="suggestAlt" hidden>
-      <p class="small">Share ideas or report problems in our Suggestions group on WhatsApp.</p>
-      <a class="btn wide" id="suggestAltBtn" target="_blank" rel="noopener">Open Suggestions group</a>
+      <p class="small" data-t>Share ideas or report problems in our Suggestions group on WhatsApp.</p>
+      <a class="btn wide" id="suggestAltBtn" target="_blank" rel="noopener" data-t>Open Suggestions group</a>
     </div>
   </div>
 
   <div class="panel" id="communityCard">
-    <h3 style="margin-top:0">📣 Get updates</h3>
-    <p class="small">Join our WhatsApp community to hear about new features and changes.</p>
-    <a class="btn wide" id="communityBtn" target="_blank" rel="noopener">Join WhatsApp community</a>
+    <h3 style="margin-top:0" data-t>📣 Get updates</h3>
+    <p class="small" data-t>Join our WhatsApp community to hear about new features and changes.</p>
+    <a class="btn wide" id="communityBtn" target="_blank" rel="noopener" data-t>Join WhatsApp community</a>
   </div>
 
   <div class="panel">
-    <h3 style="margin-top:0">🤝 Share the app</h3>
-    <p class="small">Know someone who would benefit? Everyone's counts stay private on their own phone.</p>
-    <button class="btn secondary wide" id="shareApp">Share Tasbeeh</button>
+    <h3 style="margin-top:0" data-t>🤝 Share the app</h3>
+    <p class="small" data-t>Know someone who would benefit? Everyone's counts stay private on their own phone.</p>
+    <button class="btn secondary wide" id="shareApp" data-t>Share Tasbeeh</button>
   </div>
 
   <div class="panel">
-    <h3 style="margin-top:0">🤲 Remember us in your du'a</h3>
-    <p class="small" style="margin:0">If this app helps you, please keep everyone who uses it in your prayers.</p>
+    <h3 style="margin-top:0" data-t>🤲 Remember us in your du'a</h3>
+    <p class="small" style="margin:0" data-t>If this app helps you, please keep everyone who uses it in your prayers.</p>
   </div>
 </section>
 </main>
 
 <div class="focus" id="focus" hidden>
-  <button class="btn secondary fx" id="focusClose">✕ Close</button>
+  <button class="btn secondary fx" id="focusClose" data-t>✕ Close</button>
   <div class="fbody">
     <div class="fname" id="fName"></div>
     <div class="far" id="fAr" lang="ar" dir="rtl"></div>
     <div class="fcount" id="fCount"></div>
     <div class="fof" id="fOf"></div>
     <div class="bar"><span id="fBar"></span></div>
-    <div class="small fhint">Tap anywhere to count</div>
+    <div class="small fhint" data-t>Tap anywhere to count</div>
   </div>
-  <button class="btn secondary hold" id="focusUndo"><span class="fill"></span><span class="lbl">Press and hold to undo</span></button>
+  <button class="btn secondary hold" id="focusUndo"><span class="fill"></span><span class="lbl" data-t>Press and hold to undo</span></button>
 </div>
 
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -420,11 +434,331 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var FREE_FOR_THOSE_IN_NEED = true;
   // ============================================
 
-  var APP_VERSION = '2026-12-01'; // change with every update (see rule 5 at the top)
+  var APP_VERSION = '2026-12-01.2'; // change with every update (see rule 5 at the top)
   // Exactly what this copy of the app runs, so "Check for updates" can tell when a newer one is online
   var BUILT = {
     script: (document.currentScript && document.currentScript.textContent) || '',
     style: (document.querySelector('style') || {}).textContent || ''
+  };
+
+  // ---------- Language of the app: English or اردو ----------
+  // Text the app shows goes through T(): English is written in the code, and in Urdu it is
+  // looked up in UR below ({0} {1} are filled in). Page text is marked with data-t.
+  var uiLang = 'en'; // set from the saved choice (or the phone's language) once the data has loaded
+  // In Urdu each filled-in part keeps its own direction, so a name, a number or a time inside a
+  // right-to-left sentence doesn't come out back to front (e.g. "PM 3:04")
+  var FSI = '\u2068', LRI = '\u2066', PDI = '\u2069';
+  function T(s) {
+    var ur = uiLang === 'ur', out = ur && UR[s] || s;
+    for (var i = 1; i < arguments.length; i++) out = out.split('{' + (i - 1) + '}').join(ur ? FSI + arguments[i] + PDI : arguments[i]);
+    return out;
+  }
+  // Numbers, times and versions read left to right, also inside Urdu
+  function ltr(s) { return uiLang === 'ur' ? LRI + s + PDI : s; }
+  function uiLocale() { return uiLang === 'ur' ? 'ur-PK' : undefined; }
+  function langName(code) { return T({ 'ar-SA': 'Arabic', 'ur-PK': 'Urdu', 'en-US': 'English' }[code] || code); }
+  // In Urdu the sunnah adhkar show their Arabic as the name (unless you renamed them)
+  function nameOf(it) { var p = uiLang === 'ur' && presetOf(it); return p && it.name === p.name ? p.ar : it.name; }
+  function srcText(s) { return uiLang === 'ur' ? s.replace(/Sahih al-Bukhari/g, 'صحیح بخاری').replace(/Sahih Muslim/g, 'صحیح مسلم') : s; }
+
+  // Urdu for every piece of English the app shows. Keys are the English exactly as written in
+  // the page or in T('…'); {0} {1} are filled in. Anything missing simply stays in English.
+  var UR = {
+    // Choices, prayers, themes, languages
+    'No reset (keeps counting up)': 'کبھی نہیں (گنتی بڑھتی رہے)',
+    'Reset after every prayer': 'ہر نماز کے بعد صفر سے',
+    'Reset every day (at midnight)': 'روزانہ صفر سے (آدھی رات کو)',
+    'after every prayer': 'ہر نماز کے بعد',
+    'every day at midnight': 'روزانہ آدھی رات کو',
+    'resets after every prayer': 'ہر نماز کے بعد صفر سے',
+    'resets every day at midnight': 'روزانہ آدھی رات کو صفر سے',
+    'Fajr': 'فجر', 'Dhuhr': 'ظہر', 'Asr': 'عصر', 'Maghrib': 'مغرب', 'Isha': 'عشاء',
+    'Emerald': 'زمردی', 'Midnight': 'نیلا', 'Maroon': 'عنابی', 'Violet': 'جامنی', 'Black': 'سیاہ',
+    'Arabic': 'عربی', 'Urdu': 'اردو', 'English': 'انگریزی',
+    'Change the app’s language': 'ایپ کی زبان بدلیں',
+
+    // Header, tabs, update banner
+    '⭐ Supporter': '⭐ معاون',
+    '📿 Counter': '📿 تسبیح',
+    '💚 Support': '💚 تعاون',
+    '✨ A new version of Tasbeeh is ready': '✨ تسبیح کا نیا ورژن تیار ہے',
+    'Your counts are kept safe. It only takes a moment.': 'آپ کی گنتی محفوظ رہے گی۔ بس ایک لمحہ لگے گا۔',
+    'Update now': 'ابھی اپڈیٹ کریں',
+    'Later': 'بعد میں',
+
+    // Voice counting
+    '🎙️ Voice counting': '🎙️ آواز سے گنتی',
+    '🎙️ Start voice counting': '🎙️ آواز سے گنتی شروع کریں',
+    '⏹ Stop voice counting': '⏹ آواز سے گنتی بند کریں',
+    'Keep this app open on screen while it listens.': 'سنتے وقت یہ ایپ اسکرین پر کھلی رکھیں۔',
+    'Listening… say each dhikr clearly with a short pause.': 'سن رہی ہے… ہر ذکر صاف آواز میں، تھوڑا رک رک کر پڑھیں۔',
+    'Listening… nothing heard for a while. If you’re speaking and nothing shows here, close Tasbeeh fully and open it again.': 'سن رہی ہے… کافی دیر سے کچھ سنائی نہیں دیا۔ اگر آپ بول رہے ہیں اور یہاں کچھ نظر نہیں آ رہا تو تسبیح کو پوری طرح بند کر کے دوبارہ کھولیں۔',
+    'Starting the microphone…': 'مائیکروفون شروع ہو رہا ہے…',
+    'Starting the microphone again…': 'مائیکروفون دوبارہ شروع ہو رہا ہے…',
+    'Stopped.': 'بند ہو گئی۔',
+    'Heard: “{0}”': 'سنا: “{0}”',
+    ' — not recognised': ' — پہچانا نہیں گیا',
+    'Voice counting is not supported in this browser.': 'اس براؤزر میں آواز سے گنتی دستیاب نہیں۔',
+    'Add a dhikr with voice words first (Manage dhikr).': 'پہلے آواز کے الفاظ والا کوئی ذکر شامل کریں (اذکار کا انتظام)۔',
+    'This phone can’t recognise {0} speech. Try Arabic: it hears the adhkar well.': 'یہ فون {0} میں بولی گئی بات نہیں پہچان سکتا۔ عربی منتخب کریں، اس میں اذکار اچھی طرح سنے جاتے ہیں۔',
+    'Microphone access is blocked. Allow it in Settings, then tap Start.': 'مائیکروفون کی اجازت بند ہے۔ Settings میں اجازت دیں، پھر شروع کریں دبائیں۔',
+    'Speech recognition isn’t available. Check that Dictation is on in Settings and you’re online, then tap Start.': 'آواز پہچاننے کی سہولت دستیاب نہیں۔ دیکھیں کہ Settings میں Dictation آن ہو اور انٹرنیٹ چل رہا ہو، پھر شروع کریں دبائیں۔',
+    'No connection for voice. Still trying… Check your internet, or tap Stop.': 'آواز کے لیے انٹرنیٹ کا رابطہ نہیں۔ کوشش جاری ہے… اپنا انٹرنیٹ دیکھیں، یا بند کریں دبائیں۔',
+    'The microphone keeps getting cut off. Still trying… Close other apps that use the microphone, or tap Stop.': 'مائیکروفون بار بار کٹ رہا ہے۔ کوشش جاری ہے… مائیکروفون استعمال کرنے والی دوسری ایپس بند کریں، یا بند کریں دبائیں۔',
+    'Everything with voice words is already complete. MashaAllah! Add a dhikr or start a new round.': 'آواز کے الفاظ والے سب اذکار مکمل ہو چکے ہیں۔ ماشاءاللہ! کوئی نیا ذکر شامل کریں یا نیا دور شروع کریں۔',
+    ' — already complete ✓': ' — پہلے ہی مکمل ✓',
+    '💡 The screen turned off, which pauses voice counting.': '💡 اسکرین بند ہو گئی تھی، اور اسکرین بند ہونے سے آواز سے گنتی رک جاتی ہے۔',
+    'To keep it on: Settings → Display & Brightness → Auto-Lock → Never. Low Power Mode also turns the screen off after 30 seconds.': 'اسکرین روشن رکھنے کے لیے: Settings → Display & Brightness → Auto-Lock → Never۔ Low Power Mode بھی 30 سیکنڈ بعد اسکرین بند کر دیتا ہے۔',
+    'To keep it on longer: Settings → Display → Screen timeout.': 'اسکرین زیادہ دیر روشن رکھنے کے لیے: Settings → Display → Screen timeout۔',
+    'Set a longer screen timeout in your device’s settings to keep it on.': 'اسکرین روشن رکھنے کے لیے اپنے فون کی سیٹنگز میں اسکرین بند ہونے کا وقت بڑھا دیں۔',
+    'Got it': 'ٹھیک ہے',
+    '📋 Voice not working well? Send us a voice report': '📋 آواز سے گنتی ٹھیک نہیں چل رہی؟ ہمیں آواز کی رپورٹ بھیجیں',
+    'Voice report': 'آواز کی رپورٹ',
+    'This shows what voice counting heard and did on this phone, and nothing else.': 'اس میں صرف یہ ہے کہ اس فون پر آواز سے گنتی نے کیا سنا اور کیا کیا، اس کے سوا کچھ نہیں۔',
+    'Send it to us on WhatsApp with a few words on what went wrong, so we can fix it.': 'اسے واٹس ایپ پر ہمیں بھیجیں اور چند الفاظ میں بتائیں کہ کیا مسئلہ ہوا، تاکہ ہم اسے ٹھیک کر سکیں۔',
+    'Copy it and send it to us in the Suggestions group on WhatsApp with a few words on what went wrong, so we can fix it.': 'اسے کاپی کر کے واٹس ایپ کے تجاویز گروپ میں ہمیں بھیجیں اور چند الفاظ میں بتائیں کہ کیا مسئلہ ہوا، تاکہ ہم اسے ٹھیک کر سکیں۔',
+    'Copy it and send it to us with a few words on what went wrong, so we can fix it.': 'اسے کاپی کر کے ہمیں بھیجیں اور چند الفاظ میں بتائیں کہ کیا مسئلہ ہوا، تاکہ ہم اسے ٹھیک کر سکیں۔',
+    'Voice report copied': 'آواز کی رپورٹ کاپی ہو گئی',
+    'Trying again…': 'دوبارہ کوشش ہو رہی ہے…',
+    'Another app may be using the microphone. Trying again…': 'شاید کوئی دوسری ایپ مائیکروفون استعمال کر رہی ہے۔ دوبارہ کوشش ہو رہی ہے…',
+    'Voice lost its connection.': 'آواز کا رابطہ ٹوٹ گیا۔',
+    'The microphone is busy or was interrupted.': 'مائیکروفون مصروف ہے یا رک گیا تھا۔',
+    'The microphone didn’t start.': 'مائیکروفون شروع نہیں ہوا۔',
+    'Voice was interrupted.': 'آواز رک گئی۔',
+    'Paused while you’re away. It carries on when you come back.': 'آپ کے جانے پر رکی ہوئی ہے۔ واپس آنے پر جاری ہو جائے گی۔',
+    'Voice stopped while you were away. Tap Start to continue.': 'آپ کی غیر موجودگی میں آواز سے گنتی بند ہو گئی۔ جاری رکھنے کے لیے شروع کریں دبائیں۔',
+    'The screen stays on while Tasbeeh is open': 'تسبیح کھلی رہنے تک اسکرین روشن رہے گی',
+    'The screen can turn off by itself again': 'اب اسکرین خود بند ہو سکتی ہے',
+
+    // Counters
+    'No dhikr yet.<br>Tap <b>Manage dhikr</b> below to add one.': 'ابھی کوئی ذکر نہیں۔<br>نیچے <b>اذکار کا انتظام</b> دبا کر نیا ذکر شامل کریں۔',
+    '🕌 After every prayer': '🕌 ہر نماز کے بعد',
+    '📅 Every day': '📅 روزانہ',
+    '📿 Your dhikr': '📿 آپ کے اذکار',
+    'new round at midnight': 'آدھی رات کو نیا دور',
+    'Until prayer times are set, a new round starts after a 40-minute break.': 'جب تک نماز کے اوقات مقرر نہ ہوں، 40 منٹ کے وقفے کے بعد نیا دور شروع ہوتا ہے۔',
+    '<b>{0}</b> round': '<b>{0}</b> کا دور',
+    ' · next at {0}': ' · اگلا {0} پر',
+    'new round after a break': 'وقفے کے بعد نیا دور',
+    '📍 Set prayer times': '📍 نماز کے اوقات مقرر کریں',
+    'of {0} · {1} left': '{0} میں سے · {1} باقی',
+    '✓ Done for today': '✓ آج کے لیے مکمل',
+    '✓ Done for {0}': '✓ {0} کے لیے مکمل',
+    '✓ Done': '✓ مکمل',
+    '✓ Completed — MashaAllah': '✓ مکمل — ماشاءاللہ',
+    '{0} is already complete': '{0} پہلے ہی مکمل ہے',
+    '🎉 {0} complete! MashaAllah': '🎉 {0} مکمل! ماشاءاللہ',
+    'You’ve finished this round of {0}. Start a new round now?': '{0} کا یہ دور مکمل ہو گیا۔ کیا ابھی نیا دور شروع کریں؟',
+    'New round of {0} started': '{0} کا نیا دور شروع ہو گیا',
+    '📖 Sunnah adhkar from sahih hadith': '📖 صحیح احادیث سے مسنون اذکار',
+    '<b>After every prayer:</b> {0}.': '<b>ہر نماز کے بعد:</b> {0}۔',
+    '<b>Every day:</b> {0}.': '<b>روزانہ:</b> {0}۔',
+    'Each starts a new round by itself when its time comes.': 'ہر ایک اپنا وقت آنے پر خود نیا دور شروع کرتا ہے۔',
+    'Add them': 'شامل کریں',
+    'No thanks': 'نہیں، شکریہ',
+    'You can add them any time from Manage dhikr': 'آپ انہیں کسی بھی وقت اذکار کے انتظام سے شامل کر سکتے ہیں',
+    'Added {0} sunnah adhkar ✓': '{0} مسنون اذکار شامل ہو گئے ✓',
+    'They’re all in your list already': 'یہ سب پہلے سے آپ کی فہرست میں ہیں',
+
+    // Undo
+    'Press and hold to undo': 'واپس لینے کے لیے دبائے رکھیں',
+    'Last count: +{0} {1} (now {2})': 'آخری گنتی: \u2066+{0}\u2069 {1} (اب {2})',
+    'Nothing to undo yet.': 'ابھی واپس لینے کو کچھ نہیں۔',
+    'Undone: −{0} {1} (now {2})': 'واپس لیا: \u2066−{0}\u2069 {1} (اب {2})',
+    'Nothing to undo': 'واپس لینے کو کچھ نہیں',
+    'Keep holding to undo': 'واپس لینے کے لیے دبائے رکھیں',
+
+    // Manage
+    '⚙️ Manage dhikr (add, edit, delete)': '⚙️ اذکار کا انتظام (شامل کریں، بدلیں، حذف کریں)',
+    'Close manage': 'انتظام بند کریں',
+    'Add a dhikr': 'نیا ذکر شامل کریں',
+    'Name': 'نام',
+    'e.g. SubhanAllah': 'مثلاً سبحان اللہ',
+    'Target': 'ہدف',
+    'e.g. 200000': 'مثلاً 200000',
+    'Schedule': 'کب صفر سے شروع ہو',
+    'Voice words (separated by commas)': 'آواز کے الفاظ (کوما سے الگ کریں)',
+    'Filled in for common adhkar': 'عام اذکار کے لیے خود بھر جاتے ہیں',
+    '🎙️ Record': '🎙️ ریکارڈ',
+    'Listening…': 'سن رہی ہے…',
+    'Voice mode listens for these words. Tap <b>Record</b> and say the dhikr once, and it saves exactly how your phone hears it.': 'آواز سے گنتی انہی الفاظ کو سنتی ہے۔ <b>ریکارڈ</b> دبائیں اور ذکر ایک بار پڑھیں، فون اسے جیسے سنتا ہے ویسے ہی محفوظ ہو جائے گا۔',
+    'Add dhikr': 'ذکر شامل کریں',
+    'Your dhikr': 'آپ کے اذکار',
+    '📖 Add the sunnah adhkar (after every prayer &amp; daily)': '📖 مسنون اذکار شامل کریں (ہر نماز کے بعد اور روزانہ)',
+    'Prayer times': 'نماز کے اوقات',
+    'Screen': 'اسکرین',
+    'Keep the screen on while Tasbeeh is open': 'تسبیح کھلی ہو تو اسکرین روشن رکھیں',
+    'Recently deleted': 'حال ہی میں حذف شدہ',
+    'Deleted dhikr keep their counts here and can be restored.': 'حذف کیے گئے اذکار کی گنتی یہاں محفوظ رہتی ہے اور انہیں واپس لایا جا سکتا ہے۔',
+    '🎙️ Voice ready': '🎙️ آواز کے لیے تیار',
+    '⚠️ For voice: tap Edit, then Record': '⚠️ آواز کے لیے: بدلیں دبائیں، پھر ریکارڈ',
+    '🔗 Counts together with {0}': '🔗 ساتھ گنتی: {0}',
+    'all time {0}': 'کل {0}',
+    'Edit': 'بدلیں',
+    'Delete': 'حذف کریں',
+    'Restore': 'بحال کریں',
+    'None yet.': 'ابھی کوئی نہیں۔',
+    'Please enter a name': 'براہ کرم نام لکھیں',
+    'Please enter a target number': 'براہ کرم ہدف کا عدد لکھیں',
+    'Please enter a count': 'براہ کرم گنتی لکھیں',
+    'Added {0}': '{0} شامل ہو گیا',
+    'Added {0}. For voice, tap Edit → Record and say it once.': '{0} شامل ہو گیا۔ آواز کے لیے بدلیں → ریکارڈ دبا کر ایک بار پڑھیں۔',
+    'Delete “{0}”?': '“{0}” حذف کریں؟',
+    'It has <b>{0}</b> of {1} counted. You can restore it later from “Recently deleted”.': 'اس کی گنتی {1} میں سے <b>{0}</b> ہے۔ آپ اسے بعد میں “حال ہی میں حذف شدہ” سے بحال کر سکتے ہیں۔',
+    'Type DELETE to confirm': 'تصدیق کے لیے DELETE لکھیں',
+    'Cancel': 'منسوخ',
+    'Deleted. You can restore it from Recently deleted.': 'حذف ہو گیا۔ آپ اسے “حال ہی میں حذف شدہ” سے بحال کر سکتے ہیں۔',
+    'Restored {0} ({1})': '{0} بحال ہو گیا ({1})',
+    'Edit “{0}”': '“{0}” میں تبدیلی',
+    'Count this round': 'اس دور کی گنتی',
+    'Current count': 'موجودہ گنتی',
+    'Tap Record and say the dhikr once to teach voice mode.': 'ریکارڈ دبائیں اور ذکر ایک بار پڑھیں تاکہ آواز سے گنتی اسے پہچان لے۔',
+    'Save': 'محفوظ کریں',
+    'Change the count of {0} from {1} to {2}?': '{0} کی گنتی {1} سے بدل کر {2} کر دیں؟',
+    '{0} will start again from 0 {1}. Its count so far is kept in its all-time total. Change it?': '{0} {1} صفر سے دوبارہ شروع ہوگا۔ اب تک کی گنتی کل تعداد میں محفوظ رہے گی۔ کیا بدل دیں؟',
+    'Saved': 'محفوظ ہو گیا',
+    'Voice is not supported in this browser': 'اس براؤزر میں آواز کی سہولت نہیں',
+    'Voice counting paused while recording a voice word. Tap Start to continue.': 'آواز کا لفظ ریکارڈ کرتے وقت گنتی رکی ہوئی ہے۔ جاری رکھنے کے لیے شروع کریں دبائیں۔',
+    'Saved voice word: “{0}”': 'آواز کا لفظ محفوظ: “{0}”',
+    'Could not start the microphone. Try again.': 'مائیکروفون شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
+    'Microphone access is blocked. Allow it in Settings.': 'مائیکروفون کی اجازت بند ہے۔ Settings میں اجازت دیں۔',
+    'The microphone is busy. Close other apps using it and try again.': 'مائیکروفون مصروف ہے۔ اسے استعمال کرنے والی دوسری ایپس بند کر کے دوبارہ کوشش کریں۔',
+    'Voice can’t connect. Check your internet and try again.': 'آواز کا رابطہ نہیں ہو پا رہا۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔',
+    'Didn’t catch that. Tap Record and say it once more.': 'سمجھ نہیں آیا۔ ریکارڈ دبا کر ایک بار پھر پڑھیں۔',
+
+    // Prayer times and screen
+    'Not set. After-prayer dhikr start a new round after a 40-minute break. Use your location so each round starts at prayer time. It stays on this phone.': 'مقرر نہیں۔ نماز کے بعد کے اذکار 40 منٹ کے وقفے کے بعد نیا دور شروع کرتے ہیں۔ اپنا مقام دیں تاکہ ہر دور نماز کے وقت پر شروع ہو۔ مقام اسی فون پر رہتا ہے۔',
+    'New after-prayer rounds start today at {0}. That’s a little before most prayer timetables, so a fresh round is ready when you pray. Your location stays on this phone.': 'آج نماز کے بعد کے نئے دور ان اوقات پر شروع ہوں گے: {0}۔ یہ اکثر نمازوں کے نقشوں سے تھوڑا پہلے ہے، تاکہ نماز پڑھتے وقت نیا دور تیار ہو۔ آپ کا مقام اسی فون پر رہتا ہے۔',
+    'The sun doesn’t rise and set here today, so after-prayer dhikr start a new round after a 40-minute break.': 'آج یہاں سورج طلوع و غروب نہیں ہوتا، اس لیے نماز کے بعد کے اذکار 40 منٹ کے وقفے کے بعد نیا دور شروع کریں گے۔',
+    '📍 Update location': '📍 مقام اپڈیٹ کریں',
+    '📍 Use my location': '📍 میرا مقام استعمال کریں',
+    'Location isn’t available on this phone': 'اس فون پر مقام دستیاب نہیں',
+    'Finding your location…': 'آپ کا مقام معلوم کیا جا رہا ہے…',
+    'Prayer times set ✓': 'نماز کے اوقات مقرر ہو گئے ✓',
+    'Location saved. The sun doesn’t rise and set there today.': 'مقام محفوظ ہو گیا۔ آج وہاں سورج طلوع و غروب نہیں ہوتا۔',
+    'Location is blocked. Allow it in Settings, then try again.': 'مقام کی اجازت بند ہے۔ Settings میں اجازت دیں، پھر دوبارہ کوشش کریں۔',
+    'Couldn’t get your location. Please try again.': 'آپ کا مقام معلوم نہیں ہو سکا۔ دوبارہ کوشش کریں۔',
+    'This browser can’t keep the screen on by itself. On iPhone or iPad, set Settings → Display & Brightness → Auto-Lock to Never while you use Tasbeeh.': 'یہ براؤزر خود اسکرین روشن نہیں رکھ سکتا۔ آئی فون یا آئی پیڈ پر Settings → Display & Brightness → Auto-Lock کو Never کر دیں۔',
+    'Uses a little more battery. If the screen still turns off, update your iPhone or iPad, or set Settings → Display & Brightness → Auto-Lock to Never.': 'اس میں بیٹری تھوڑی زیادہ خرچ ہوتی ہے۔ اگر پھر بھی اسکرین بند ہو جائے تو آئی فون یا آئی پیڈ اپڈیٹ کریں، یا Settings → Display & Brightness → Auto-Lock کو Never کر دیں۔',
+
+    // Backup
+    '💾 Backup & restore · last backup: {0}': '💾 بیک اپ اور بحالی · آخری بیک اپ: {0}',
+    'never': 'کبھی نہیں',
+    'Save a backup': 'بیک اپ محفوظ کریں',
+    'Saves all your counts as text. Choose <b>Notes</b> (or Copy) in the share menu and keep it safe.': 'آپ کی ساری گنتی متن کی صورت میں محفوظ کرتا ہے۔ شیئر مینو میں <b>Notes</b> (یا Copy) چنیں اور اسے سنبھال کر رکھیں۔',
+    'Restore from a backup': 'بیک اپ سے بحال کریں',
+    'Paste the whole backup text here.': 'بیک اپ کا پورا متن یہاں پیسٹ کریں۔',
+    'Paste your backup here': 'اپنا بیک اپ یہاں پیسٹ کریں',
+    'Restore from backup': 'بیک اپ سے بحال کریں',
+    '↩︎ Undo last restore': '↩︎ آخری بحالی واپس لیں',
+    'Tasbeeh backup — {0}': 'تسبیح بیک اپ — {0}',
+    'Keep everything below to restore:': 'بحالی کے لیے نیچے کا سارا متن محفوظ رکھیں:',
+    'Backup saved ✓': 'بیک اپ محفوظ ہو گیا ✓',
+    'Your backup': 'آپ کا بیک اپ',
+    'Copy all of this and keep it in Notes.': 'یہ سب کاپی کر کے Notes میں رکھیں۔',
+    'Close': 'بند کریں',
+    'Copy': 'کاپی کریں',
+    'Backup copied. Paste it into Notes.': 'بیک اپ کاپی ہو گیا۔ اسے Notes میں پیسٹ کریں۔',
+    'Select all the text and tap Copy': 'سارا متن منتخب کر کے کاپی دبائیں',
+    'Tasbeeh backup': 'تسبیح بیک اپ',
+    'That doesn’t look like a Tasbeeh backup. Paste the whole text.': 'یہ تسبیح کا بیک اپ نہیں لگتا۔ پورا متن پیسٹ کریں۔',
+    'Restore this backup?': 'یہ بیک اپ بحال کریں؟',
+    'Your counts will be replaced with:': 'آپ کی گنتی کی جگہ یہ آ جائے گا:',
+    '(no dhikr)': '(کوئی ذکر نہیں)',
+    'Your current counts are kept as a safety copy, so you can undo this.': 'آپ کی موجودہ گنتی حفاظتی کاپی کے طور پر محفوظ رہے گی، تاکہ آپ اسے واپس لے سکیں۔',
+    '⚠️ Could not make a safety copy, so nothing was changed': '⚠️ حفاظتی کاپی نہیں بن سکی، اس لیے کچھ نہیں بدلا',
+    'Backup restored ✓': 'بیک اپ بحال ہو گیا ✓',
+    'No safety copy found': 'کوئی حفاظتی کاپی نہیں ملی',
+    'Go back to the counts you had before the last restore?': 'آخری بحالی سے پہلے والی گنتی پر واپس جائیں؟',
+    'Restore undone ✓': 'بحالی واپس لے لی گئی ✓',
+    '⚠️ Could not save on this phone': '⚠️ اس فون پر محفوظ نہیں ہو سکا',
+
+    // Supporter extras
+    '⭐ Supporter extras': '⭐ معاونین کی خاص سہولتیں',
+    '⭐ Extras': '⭐ خاص سہولتیں',
+    ' · 🔥 {0}-day streak': ' · 🔥 لگاتار {0} دن',
+    'A thank-you for supporting Tasbeeh. Every dhikr feature stays free for everyone.': 'یہ تسبیح کا ساتھ دینے والوں کے لیے شکریہ ہے۔ ذکر کی ہر سہولت سب کے لیے مفت رہے گی۔',
+    '📈 <b>Progress</b>: your daily totals for the last 30 days and your streak': '📈 <b>پیش رفت</b>: پچھلے 30 دنوں کی روزانہ گنتی اور لگاتار دن',
+    '⛶ <b>Focus mode</b>: one dhikr on the whole screen, tap anywhere to count': '⛶ <b>فوکس موڈ</b>: پوری اسکرین پر ایک ذکر، کہیں بھی چھو کر گنیں',
+    '🎨 <b>Themes</b>: Midnight, Maroon, Violet and Black': '🎨 <b>تھیمز</b>: نیلا، عنابی، جامنی اور سیاہ',
+    '💚 How to unlock': '💚 کھولنے کا طریقہ',
+    '📈 Progress': '📈 پیش رفت',
+    '⛶ Focus mode': '⛶ فوکس موڈ',
+    'One dhikr on the whole screen. Tap anywhere to count.': 'پوری اسکرین پر ایک ذکر۔ کہیں بھی چھو کر گنیں۔',
+    'Dhikr for focus mode': 'فوکس موڈ کے لیے ذکر',
+    'Start': 'شروع کریں',
+    '🎨 Theme': '🎨 تھیم',
+    'Today': 'آج',
+    'Last 7 days': 'پچھلے 7 دن',
+    'Streak': 'لگاتار',
+    '{0} day': '{0} دن',
+    '{0} days': '{0} دن',
+    'best {0}': 'بہترین {0}',
+    'Your daily totals for the last 30 days will show here as you count.': 'جیسے جیسے آپ گنیں گے، پچھلے 30 دنوں کی روزانہ گنتی یہاں نظر آئے گی۔',
+    'Daily totals, last 30 days. Tap a day to see it.': 'پچھلے 30 دنوں کی روزانہ گنتی۔ کسی دن کو چھو کر دیکھیں۔',
+    'Daily totals for the last 30 days': 'پچھلے 30 دنوں کی روزانہ گنتی',
+    'Hide the list': 'فہرست چھپائیں',
+    'Show as a list': 'فہرست کی صورت میں دکھائیں',
+    '✕ Close': '✕ بند کریں',
+    'Tap anywhere to count': 'گننے کے لیے کہیں بھی چھوئیں',
+
+    // Support
+    '💚 Support Tasbeeh': '💚 تسبیح کا ساتھ دیں',
+    'Support Tasbeeh': 'تسبیح کا ساتھ دیں',
+    'Tasbeeh is free, with no ads, and every dhikr feature stays free for everyone. If it benefits you, please support it. Monthly support helps most, because it lets us keep improving Tasbeeh.': 'تسبیح مفت ہے، اس میں کوئی اشتہار نہیں، اور ذکر کی ہر سہولت سب کے لیے مفت رہے گی۔ اگر آپ کو اس سے فائدہ ہو تو اس کا ساتھ دیں۔ ماہانہ تعاون سب سے زیادہ مدد کرتا ہے، کیونکہ اسی سے ہم تسبیح کو بہتر بناتے رہ سکتے ہیں۔',
+    'Ways to support are coming soon, in shā’ Allāh.': 'تعاون کے طریقے جلد آ رہے ہیں، ان شاء اللہ۔',
+    'As a thank-you, supporters get ⭐ extras: progress and streaks, focus mode, and themes.': 'شکریے کے طور پر معاونین کو ⭐ خاص سہولتیں ملتی ہیں: پیش رفت اور لگاتار دن، فوکس موڈ اور تھیمز۔',
+    'Have a supporter code?': 'کیا آپ کے پاس معاون کوڈ ہے؟',
+    'Unlock': 'کھولیں',
+    'Can’t afford it right now? Unlock the extras for free.': 'ابھی گنجائش نہیں؟ خاص سہولتیں مفت کھول لیں۔',
+    'Tasbeeh isn’t a registered charity, so please don’t give zakat here.': 'تسبیح کوئی رجسٹرڈ خیراتی ادارہ نہیں، اس لیے یہاں زکوٰۃ نہ دیں۔',
+    '⭐ Your extras are unlocked. JazakAllahu khayran for supporting Tasbeeh!': '⭐ آپ کی خاص سہولتیں کھل گئی ہیں۔ تسبیح کا ساتھ دینے پر جزاک اللہ خیراً!',
+    '⭐ Your extras are unlocked. If things get easier, please consider supporting Tasbeeh.': '⭐ آپ کی خاص سہولتیں کھل گئی ہیں۔ جب آسانی ہو تو تسبیح کا ساتھ دینے پر غور کریں۔',
+    'JazakAllahu khayran! Your supporter extras are unlocked ⭐': 'جزاک اللہ خیراً! آپ کی خاص سہولتیں کھل گئیں ⭐',
+    'Extras unlocked. May Allah make things easy for you.': 'خاص سہولتیں کھل گئیں۔ اللہ آپ کے لیے آسانیاں پیدا فرمائے۔',
+    'Please type your supporter code': 'براہ کرم اپنا معاون کوڈ لکھیں',
+    'This browser can’t check codes. Please update it and try again.': 'یہ براؤزر کوڈ نہیں جانچ سکتا۔ اسے اپڈیٹ کر کے دوبارہ کوشش کریں۔',
+    'That code isn’t right. Please check it and try again.': 'یہ کوڈ درست نہیں۔ دیکھ کر دوبارہ کوشش کریں۔',
+    'Couldn’t check the code. Please try again.': 'کوڈ نہیں جانچا جا سکا۔ دوبارہ کوشش کریں۔',
+    'Unlock the supporter extras for free?\n\nThis is for anyone who can’t afford to support right now. No questions asked.': 'خاص سہولتیں مفت کھول دیں؟\n\nیہ ہر اس شخص کے لیے ہے جو ابھی تعاون کی گنجائش نہیں رکھتا۔ کوئی سوال نہیں پوچھا جائے گا۔',
+    '💚 Is Tasbeeh helping you?': '💚 کیا تسبیح آپ کے کام آ رہی ہے؟',
+    'It’s free and ad-free. If you’re able to, please support it. Even a little each month keeps it going.': 'یہ مفت ہے اور اس میں اشتہار نہیں۔ اگر ہو سکے تو اس کا ساتھ دیں۔ ہر مہینے تھوڑا سا تعاون بھی اسے چلائے رکھتا ہے۔',
+    'Not now': 'ابھی نہیں',
+
+    // Feedback, sharing, updates
+    'Feedback &amp; updates': 'رائے اور اپڈیٹس',
+    'Tasbeeh is free, with no ads. Your ideas help it keep getting better.': 'تسبیح مفت ہے اور اس میں کوئی اشتہار نہیں۔ آپ کی تجاویز اسے بہتر بناتی رہتی ہیں۔',
+    '🔄 Check for updates': '🔄 اپڈیٹ دیکھیں',
+    'Version {0}': 'ورژن {0}',
+    'Checking…': 'دیکھا جا رہا ہے…',
+    '✨ A new version is ready. <button class="linkbtn" data-update>Update now</button>': '✨ نیا ورژن تیار ہے۔ <button class="linkbtn" data-update>ابھی اپڈیٹ کریں</button>',
+    '✓ You have the latest version.': '✓ آپ کے پاس تازہ ترین ورژن ہے۔',
+    'Couldn’t check for updates. Please check your internet connection and try again.': 'اپڈیٹ نہیں دیکھی جا سکی۔ اپنا انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔',
+    'Updating…': 'اپڈیٹ ہو رہی ہے…',
+    'Updated to the latest version ✓': 'تازہ ترین ورژن پر اپڈیٹ ہو گئی ✓',
+    'Your earlier counts were loaded ✓': 'آپ کی پچھلی گنتی آ گئی ✓',
+    '💡 Suggest an improvement': '💡 بہتری کی تجویز دیں',
+    'What is it about?': 'یہ کس بارے میں ہے؟',
+    'An idea': 'ایک خیال', 'A problem': 'کوئی مسئلہ', 'Something else': 'کچھ اور',
+    'Your message': 'آپ کا پیغام',
+    'Tell us what would make the app better…': 'بتائیں کہ ایپ کس چیز سے بہتر ہو گی…',
+    'Send on WhatsApp': 'واٹس ایپ پر بھیجیں',
+    'Opens WhatsApp with your message ready, so you just tap send.': 'واٹس ایپ آپ کے لکھے پیغام کے ساتھ کھلے گا، بس بھیجیں دبائیں۔',
+    'Share ideas or report problems in our Suggestions group on WhatsApp.': 'اپنی تجاویز یا مسائل ہمارے واٹس ایپ تجاویز گروپ میں بتائیں۔',
+    'Open Suggestions group': 'تجاویز گروپ کھولیں',
+    '📣 Get updates': '📣 اپڈیٹس حاصل کریں',
+    'Join our WhatsApp community to hear about new features and changes.': 'نئی سہولتوں اور تبدیلیوں کی خبر کے لیے ہماری واٹس ایپ کمیونٹی میں شامل ہوں۔',
+    'Join WhatsApp community': 'واٹس ایپ کمیونٹی میں شامل ہوں',
+    '🤝 Share the app': '🤝 ایپ شیئر کریں',
+    "Know someone who would benefit? Everyone's counts stay private on their own phone.": 'کوئی جاننے والا جسے اس سے فائدہ ہو؟ ہر ایک کی گنتی اس کے اپنے فون پر نجی رہتی ہے۔',
+    'Share Tasbeeh': 'تسبیح شیئر کریں',
+    "🤲 Remember us in your du'a": '🤲 ہمیں اپنی دعاؤں میں یاد رکھیں',
+    'If this app helps you, please keep everyone who uses it in your prayers.': 'اگر یہ ایپ آپ کے کام آئے تو اسے استعمال کرنے والے سب لوگوں کو اپنی دعاؤں میں یاد رکھیں۔',
+    'Please write your message first': 'پہلے اپنا پیغام لکھیں',
+    'Tasbeeh app — {0}:': 'تسبیح ایپ — {0}:',
+    'JazakAllahu khayran for your feedback!': 'آپ کی رائے کا شکریہ، جزاک اللہ خیراً!',
+    'Tasbeeh: a free dhikr counter with voice counting. No ads, and your counts stay on your phone.': 'تسبیح: آواز سے گنتی والا مفت ذکر کاؤنٹر۔ کوئی اشتہار نہیں، اور آپ کی گنتی آپ کے فون پر ہی رہتی ہے۔',
+    'Link copied': 'لنک کاپی ہو گیا'
   };
 
   var KEY = 'tasbeeh-data-v4';
@@ -448,7 +782,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       words: ['astaghfirullah', 'astaghfir', 'astagfir', 'استغفر الله', 'استغفر'] },
     { name: 'La ilaha illallah', match: ['ilaha', 'illallah', 'tahlil', 'لااله'],
       words: ['la ilaha illallah', 'ilaha', 'illallah', 'لا اله الا الله', 'لا اله', 'الا الله'] },
-    { name: 'Allahumma salli ala Muhammad', match: ['salli', 'salawat', 'durood', 'darood', 'اللهمصل'],
+    { name: 'Allahumma salli ala Muhammad', match: ['salli', 'salawat', 'durood', 'darood', 'درود', 'اللهمصل'],
       words: ['allahumma salli', 'salli ala', 'اللهم صل', 'صل على محمد'] },
     { name: 'La hawla wa la quwwata illa billah', match: ['hawla', 'quwwata', 'حول'],
       words: ['la hawla', 'hawla', 'quwwata', 'لا حول', 'حول ولا قوة'] },
@@ -477,7 +811,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       words: ['subhanallahi wa bihamdihi', 'subhanallah wa bihamdihi', 'subhanallahi wa bihamdi', 'subhanallah wa bihamdi',
         'bihamdihi', 'bihamdi', 'سبحان الله وبحمده', 'سبحان الله بحمده', 'وبحمده', 'بحمده'] },
     { key: 'daily-tahlil', schedule: 'daily', target: 100, name: 'La ilaha illallahu wahdahu la sharika lah',
-      short: 'La ilaha illallahu wahdahu…',
+      short: 'La ilaha illallahu wahdahu…', arShort: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ…',
       ar: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
       src: 'Sahih al-Bukhari 6403 · Sahih Muslim 2691',
       // "la sharika lah" comes exactly once in each recitation, so each one counts once
@@ -504,10 +838,12 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 
   // Lowercase, strip Arabic vowel marks, unify letter forms, remove spaces and punctuation
+  // Urdu writes some of the same letters differently (ی ے ک ہ ھ ۃ), so "سبحان اللہ" heard in Urdu
+  // matches "سبحان الله" too
   function norm(s) {
     return String(s || '').toLowerCase()
       .replace(/[ً-ٰٟـ]/g, '')
-      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[أإآٱ]/g, 'ا').replace(/[ىیےۓ]/g, 'ي').replace(/[ةہۂھۃە]/g, 'ه').replace(/ک/g, 'ك')
       .replace(/[^\p{L}\p{N}]+/gu, '');
   }
 
@@ -559,7 +895,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function schedOf(it) { return it.schedule === 'prayer' || it.schedule === 'daily' ? it.schedule : ''; }
   function schedOptions(sel) {
     return SCHEDULES.map(function (s) {
-      return '<option value="' + s[0] + '"' + (s[0] === sel ? ' selected' : '') + '>' + s[1] + '</option>';
+      return '<option value="' + s[0] + '"' + (s[0] === sel ? ' selected' : '') + '>' + T(s[1]) + '</option>';
     }).join('');
   }
   // Give a dhikr a schedule; its current count carries on as this round
@@ -578,7 +914,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function shiftDay(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
-  function clock(ms) { return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  function clock(ms) {
+    // a no-break space keeps "1:42 PM" on one line
+    return ltr(new Date(ms).toLocaleTimeString(uiLocale(), { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '\u00a0'));
+  }
 
   // ----- Prayer times, worked out on the phone (the location never leaves it) -----
   var RAD = Math.PI / 180;
@@ -759,10 +1098,11 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   var state = load();
   var hist = []; // undo history for this session
+  uiLang = state.uiLang === 'ur' || state.uiLang === 'en' ? state.uiLang : (/^ur\b/i.test(navigator.language || '') ? 'ur' : 'en');
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { toast('⚠️ Could not save on this phone'); }
+    catch (e) { toast(T('⚠️ Could not save on this phone')); }
   }
   save(); // old saved data is left untouched, this just writes the new format
 
@@ -810,13 +1150,13 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     shownRound = pr ? pr.key : '';
     if (!state.presetsOffered) html += offerHtml();
     if (!state.items.length) {
-      html += '<div class="panel empty">No dhikr yet.<br>Tap <b>Manage dhikr</b> below to add one.</div>';
+      html += '<div class="panel empty">' + T('No dhikr yet.<br>Tap <b>Manage dhikr</b> below to add one.') + '</div>';
     } else {
       // After every prayer, then every day, then everything else
       var groups = [
-        { sched: 'prayer', grid: true, head: '🕌 After every prayer', note: prayerNote(pr) },
-        { sched: 'daily', head: '📅 Every day', note: 'new round at midnight' },
-        { sched: '', head: '📿 Your dhikr', note: '' }
+        { sched: 'prayer', grid: true, head: T('🕌 After every prayer'), note: prayerNote(pr) },
+        { sched: 'daily', head: T('📅 Every day'), note: T('new round at midnight') },
+        { sched: '', head: T('📿 Your dhikr'), note: '' }
       ].filter(function (g) {
         g.items = state.items.filter(function (it) { return schedOf(it) === g.sched; });
         return g.items.length;
@@ -825,7 +1165,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       groups.forEach(function (g) {
         if (heads) {
           html += '<div class="group"><span>' + g.head + '</span><span class="small">' + g.note + '</span></div>';
-          if (g.sched === 'prayer' && !state.place) html += '<div class="small hint">Until prayer times are set, a new round starts after a 40-minute break.</div>';
+          if (g.sched === 'prayer' && !state.place) html += '<div class="small hint">' + T('Until prayer times are set, a new round starts after a 40-minute break.') + '</div>';
         }
         html += '<div class="' + (g.grid ? 'grid' : 'cards') + '">' + g.items.map(cardHtml).join('') + '</div>';
       });
@@ -839,63 +1179,63 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   function cardHtml(it) {
-    var done = it.count >= it.target, p = presetOf(it);
+    var done = it.count >= it.target, p = presetOf(it), arName = !!p && nameOf(it) === p.ar;
     var pct = Math.min(100, it.count / it.target * 100).toFixed(2);
     return '<button class="tap' + (done ? ' done' : '') + '" data-id="' + it.id + '">' +
-      '<div class="name">' + esc(it.name) + '</div>' +
-      (p ? '<div class="ar" lang="ar" dir="rtl">' + p.ar + '</div>' : '') +
+      (arName ? '<div class="name ar-name" lang="ar" dir="rtl">' + p.ar + '</div>'
+        : '<div class="name">' + esc(it.name) + '</div>' + (p ? '<div class="ar" lang="ar" dir="rtl">' + p.ar + '</div>' : '')) +
       '<div class="count">' + fmt(it.count) + '</div>' +
-      '<div class="of">' + (done ? doneText(it) : 'of ' + fmt(it.target) + ' · ' + fmt(it.target - it.count) + ' left') + '</div>' +
+      '<div class="of">' + (done ? doneText(it) : T('of {0} · {1} left', fmt(it.target), fmt(it.target - it.count))) + '</div>' +
       '<div class="bar"><span style="width:' + pct + '%"></span></div>' +
-      (p ? '<div class="src">📖 ' + p.src + '</div>' : '') + '</button>';
+      (p ? '<div class="src">📖 ' + srcText(p.src) + '</div>' : '') + '</button>';
   }
 
   function doneText(it) {
     var s = schedOf(it), n = roundName(it.round);
-    if (s === 'daily') return '✓ Done for today';
-    if (s === 'prayer') return '✓ Done' + (n ? ' for ' + n : '');
-    return '✓ Completed — MashaAllah';
+    if (s === 'daily') return T('✓ Done for today');
+    if (s === 'prayer') return n ? T('✓ Done for {0}', T(n)) : T('✓ Done');
+    return T('✓ Completed — MashaAllah');
   }
 
   function prayerNote(pr) {
-    if (pr) return '<b>' + pr.name + '</b> round' + (pr.next ? ' · next at ' + clock(pr.next) : '');
-    if (state.place) return 'new round after a break'; // the sun doesn't rise and set here today
-    return '<button class="linkbtn" data-setup>📍 Set prayer times</button>';
+    if (pr) return T('<b>{0}</b> round', T(pr.name)) + (pr.next ? T(' · next at {0}', clock(pr.next)) : '');
+    if (state.place) return T('new round after a break'); // the sun doesn't rise and set here today
+    return '<button class="linkbtn" data-setup>' + T('📍 Set prayer times') + '</button>';
   }
 
   function offerHtml() {
     function names(s) {
       return PRESETS.filter(function (p) { return p.schedule === s; })
-        .map(function (p) { return (p.short || p.name) + ' ' + p.target; }).join(', ');
+        .map(function (p) { return (uiLang === 'ur' ? p.arShort || p.ar : p.short || p.name) + ' ' + p.target; }).join(', ');
     }
-    return '<div class="panel"><b>📖 Sunnah adhkar from sahih hadith</b>' +
-      '<div class="small" style="margin-top:4px"><b>After every prayer:</b> ' + names('prayer') + '.<br>' +
-      '<b>Every day:</b> ' + names('daily') + '.<br>Each starts a new round by itself when its time comes.</div>' +
-      '<div class="row" style="margin-top:10px"><button class="btn" data-offer="add" style="flex:1">Add them</button>' +
-      '<button class="btn secondary" data-offer="no" style="flex:1">No thanks</button></div></div>';
+    return '<div class="panel"><b>' + T('📖 Sunnah adhkar from sahih hadith') + '</b>' +
+      '<div class="small" style="margin-top:4px">' + T('<b>After every prayer:</b> {0}.', names('prayer')) + '<br>' +
+      T('<b>Every day:</b> {0}.', names('daily')) + '<br>' + T('Each starts a new round by itself when its time comes.') + '</div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" data-offer="add" style="flex:1">' + T('Add them') + '</button>' +
+      '<button class="btn secondary" data-offer="no" style="flex:1">' + T('No thanks') + '</button></div></div>';
   }
 
   function renderUndo() {
     var h = hist[hist.length - 1];
     var it = h && find(h.id);
-    $('lastAction').textContent = it ? 'Last count: +' + h.n + ' ' + it.name + ' (now ' + fmt(it.count) + ')' : 'Nothing to undo yet.';
+    $('lastAction').textContent = it ? T('Last count: +{0} {1} (now {2})', h.n, nameOf(it), fmt(it.count)) : T('Nothing to undo yet.');
     $('undoBtn').disabled = !it;
   }
 
   function renderManage() {
     var g = voiceGroups();
     $('manageList').innerHTML = state.items.length ? state.items.map(function (it) {
-      var voice = fitsLang(groupWords(it, g), state.lang) ? '🎙️ Voice ready' : '⚠️ For voice: tap Edit, then Record';
-      var together = g.members(it.id).filter(function (id) { return id !== it.id; }).map(function (id) { return esc(find(id).name); });
-      if (together.length) voice += '<br>🔗 Counts together with ' + together.join(', ');
-      var info = fmt(it.count) + ' / ' + fmt(it.target) +
-        (schedOf(it) ? ' · resets ' + SCHED_WHEN[schedOf(it)] : '') +
-        (it.pastCount ? ' · all time ' + fmt(it.pastCount + it.count) : '');
-      return '<div class="item"><div><b>' + esc(it.name) + '</b><div class="small">' + info + '</div>' +
+      var voice = fitsLang(groupWords(it, g), state.lang) ? T('🎙️ Voice ready') : T('⚠️ For voice: tap Edit, then Record');
+      var together = g.members(it.id).filter(function (id) { return id !== it.id; }).map(function (id) { return esc(nameOf(find(id))); });
+      if (together.length) voice += '<br>' + T('🔗 Counts together with {0}', together.join(uiLang === 'ur' ? '، ' : ', '));
+      var info = ltr(fmt(it.count) + ' / ' + fmt(it.target)) +
+        (schedOf(it) ? ' · ' + T('resets ' + SCHED_WHEN[schedOf(it)]) : '') +
+        (it.pastCount ? ' · ' + T('all time {0}', fmt(it.pastCount + it.count)) : '');
+      return '<div class="item"><div><b>' + esc(nameOf(it)) + '</b><div class="small">' + info + '</div>' +
         '<div class="small">' + voice + '</div></div>' +
-        '<div class="row"><button class="btn secondary" data-edit="' + it.id + '">Edit</button>' +
-        '<button class="btn danger" data-del="' + it.id + '">Delete</button></div></div>';
-    }).join('') : '<div class="small">None yet.</div>';
+        '<div class="row"><button class="btn secondary" data-edit="' + it.id + '">' + T('Edit') + '</button>' +
+        '<button class="btn danger" data-del="' + it.id + '">' + T('Delete') + '</button></div></div>';
+    }).join('') : '<div class="small">' + T('None yet.') + '</div>';
 
     $('addPresets').hidden = PRESETS.every(function (p) {
       return state.items.some(function (it) { return it.preset === p.key; });
@@ -903,21 +1243,21 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
     var t = state.place && dayStarts(new Date());
     $('placeInfo').textContent = !state.place
-      ? 'Not set. After-prayer dhikr start a new round after a 40-minute break. Use your location so each round starts at prayer time. It stays on this phone.'
-      : t ? 'New after-prayer rounds start today at ' + PRAYERS.map(function (x) { return x[1] + ' ' + clock(t[x[0]]); }).join(' · ') +
-            '. That’s a little before most prayer timetables, so a fresh round is ready when you pray. Your location stays on this phone.'
-        : 'The sun doesn’t rise and set here today, so after-prayer dhikr start a new round after a 40-minute break.';
-    $('placeBtn').textContent = state.place ? '📍 Update location' : '📍 Use my location';
+      ? T('Not set. After-prayer dhikr start a new round after a 40-minute break. Use your location so each round starts at prayer time. It stays on this phone.')
+      : t ? T('New after-prayer rounds start today at {0}. That’s a little before most prayer timetables, so a fresh round is ready when you pray. Your location stays on this phone.',
+            PRAYERS.map(function (x) { return T(x[1]) + ' ' + clock(t[x[0]]); }).join(' · '))
+        : T('The sun doesn’t rise and set here today, so after-prayer dhikr start a new round after a 40-minute break.');
+    $('placeBtn').textContent = state.place ? T('📍 Update location') : T('📍 Use my location');
 
     $('screenOn').checked = state.screenOn !== false;
     $('screenInfo').textContent = !('wakeLock' in navigator)
-      ? 'This browser can’t keep the screen on by itself. On iPhone or iPad, set Settings → Display & Brightness → Auto-Lock to Never while you use Tasbeeh.'
-      : 'Uses a little more battery. If the screen still turns off, update your iPhone or iPad, or set Settings → Display & Brightness → Auto-Lock to Never.';
+      ? T('This browser can’t keep the screen on by itself. On iPhone or iPad, set Settings → Display & Brightness → Auto-Lock to Never while you use Tasbeeh.')
+      : T('Uses a little more battery. If the screen still turns off, update your iPhone or iPad, or set Settings → Display & Brightness → Auto-Lock to Never.');
 
     $('deletedWrap').hidden = !state.deleted.length;
     $('deletedList').innerHTML = state.deleted.map(function (it) {
-      return '<div class="item"><div><b>' + esc(it.name) + '</b><div class="small">' + fmt(it.count) + ' / ' + fmt(it.target) + '</div></div>' +
-        '<button class="btn secondary" data-restore="' + it.id + '">Restore</button></div>';
+      return '<div class="item"><div><b>' + esc(nameOf(it)) + '</b><div class="small">' + ltr(fmt(it.count) + ' / ' + fmt(it.target)) + '</div></div>' +
+        '<button class="btn secondary" data-restore="' + it.id + '">' + T('Restore') + '</button></div>';
     }).join('');
   }
 
@@ -932,7 +1272,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var it = find(id);
     if (!it) return 0;
     var add = Math.min(n, it.target - it.count);
-    if (add <= 0) { if (src === 'tap') toast(it.name + ' is already complete'); return 0; }
+    if (add <= 0) { if (src === 'tap') toast(T('{0} is already complete', nameOf(it))); return 0; }
     it.count += add;
     it.lastAt = Date.now();
     var day = ymd(new Date());
@@ -943,7 +1283,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     save();
     render();
     flash(id);
-    if (it.count >= it.target) toast('🎉 ' + it.name + ' complete! MashaAllah');
+    if (it.count >= it.target) toast(T('🎉 {0} complete! MashaAllah', nameOf(it)));
     return add;
   }
 
@@ -960,11 +1300,11 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var rolled = rollover(), it = find(id);
     if (!it) return;
     if (schedOf(it) && it.count >= it.target) {
-      if (!confirm('You’ve finished this round of ' + it.name + '. Start a new round now?')) { if (rolled) render(); return; }
+      if (!confirm(T('You’ve finished this round of {0}. Start a new round now?', nameOf(it)))) { if (rolled) render(); return; }
       newRound(it, roundKey(schedOf(it), Date.now()));
       save();
       render();
-      toast('New round of ' + it.name + ' started');
+      toast(T('New round of {0} started', nameOf(it)));
       return;
     }
     addCount(id, 1, 'tap');
@@ -980,11 +1320,11 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       if (h.day && state.days && state.days[h.day]) state.days[h.day] = Math.max(0, state.days[h.day] - h.n);
       save();
       render();
-      toast('Undone: −' + h.n + ' ' + it.name + ' (now ' + fmt(it.count) + ')');
+      toast(T('Undone: −{0} {1} (now {2})', h.n, nameOf(it), fmt(it.count)));
       return;
     }
     render();
-    toast('Nothing to undo');
+    toast(T('Nothing to undo'));
   }
 
   function holdToActivate(btn, ms, action) {
@@ -1005,7 +1345,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
       btn.addEventListener(ev, function () {
-        if (start) { reset(); toast('Keep holding to undo'); }
+        if (start) { reset(); toast(T('Keep holding to undo')); }
       });
     });
     btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
@@ -1016,7 +1356,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   $('manageBtn').addEventListener('click', function () {
     var p = $('managePanel');
     p.hidden = !p.hidden;
-    $('manageBtn').textContent = p.hidden ? '⚙️ Manage dhikr (add, edit, delete)' : 'Close manage';
+    $('manageBtn').textContent = p.hidden ? T('⚙️ Manage dhikr (add, edit, delete)') : T('Close manage');
   });
 
   var wordsTouched = false;
@@ -1032,8 +1372,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   $('addBtn').addEventListener('click', function () {
     var name = $('newName').value.trim();
     var target = readNumber($('newTarget').value);
-    if (!name) { toast('Please enter a name'); return; }
-    if (!(target > 0)) { toast('Please enter a target number'); return; }
+    if (!name) { toast(T('Please enter a name')); return; }
+    if (!(target > 0)) { toast(T('Please enter a target number')); return; }
     var item = makeItem(name, target, 0, $('newWords').value);
     setSchedule(item, $('newSched').value);
     state.items.push(item);
@@ -1041,8 +1381,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     $('newName').value = ''; $('newTarget').value = ''; $('newWords').value = ''; $('newSched').value = '';
     wordsTouched = false;
     render();
-    toast(fitsLang(groupWords(item, voiceGroups()), state.lang) ? 'Added ' + name
-      : 'Added ' + name + '. For voice, tap Edit → Record and say it once.');
+    toast(fitsLang(groupWords(item, voiceGroups()), state.lang) ? T('Added {0}', name)
+      : T('Added {0}. For voice, tap Edit → Record and say it once.', name));
   });
 
   $('newRec').addEventListener('click', function () { recordInto($('newWords'), $('newRec')); });
@@ -1055,7 +1395,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     state.presetsOffered = true;
     save();
     render();
-    toast('You can add them any time from Manage dhikr');
+    toast(T('You can add them any time from Manage dhikr'));
   }
 
   // Add the sunnah adhkar that aren't in the list (deleted ones come back with their counts)
@@ -1077,21 +1417,21 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     save();
     rollover();
     render();
-    toast(added ? 'Added ' + added + ' sunnah adhkar ✓' : 'They’re all in your list already');
+    toast(added ? T('Added {0} sunnah adhkar ✓', added) : T('They’re all in your list already'));
   }
 
   // Prayer times need the location once. It's rounded to about a kilometre and stays on this phone.
   function setPlace() {
-    if (!navigator.geolocation) { toast('Location isn’t available on this phone'); return; }
-    toast('Finding your location…');
+    if (!navigator.geolocation) { toast(T('Location isn’t available on this phone')); return; }
+    toast(T('Finding your location…'));
     navigator.geolocation.getCurrentPosition(function (pos) {
       state.place = { lat: Math.round(pos.coords.latitude * 100) / 100, lng: Math.round(pos.coords.longitude * 100) / 100 };
       save();
       rollover();
       render();
-      toast(dayStarts(new Date()) ? 'Prayer times set ✓' : 'Location saved. The sun doesn’t rise and set there today.');
+      toast(dayStarts(new Date()) ? T('Prayer times set ✓') : T('Location saved. The sun doesn’t rise and set there today.'));
     }, function (err) {
-      toast(err && err.code === 1 ? 'Location is blocked. Allow it in Settings, then try again.' : 'Couldn’t get your location. Please try again.');
+      toast(err && err.code === 1 ? T('Location is blocked. Allow it in Settings, then try again.') : T('Couldn’t get your location. Please try again.'));
     }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 3600000 });
   }
 
@@ -1107,13 +1447,13 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var it = find(id);
     if (!it) return;
     openModal(
-      '<h3>Delete “' + esc(it.name) + '”?</h3>' +
-      '<p>It has <b>' + fmt(it.count) + '</b> of ' + fmt(it.target) + ' counted. You can restore it later from “Recently deleted”.</p>' +
-      '<label for="delConfirm">Type DELETE to confirm</label>' +
+      '<h3>' + T('Delete “{0}”?', esc(nameOf(it))) + '</h3>' +
+      '<p>' + T('It has <b>{0}</b> of {1} counted. You can restore it later from “Recently deleted”.', fmt(it.count), fmt(it.target)) + '</p>' +
+      '<label for="delConfirm">' + T('Type DELETE to confirm') + '</label>' +
       '<input id="delConfirm" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">' +
       '<div class="row" style="margin-top:14px">' +
-      '<button class="btn secondary" id="mCancel" style="flex:1">Cancel</button>' +
-      '<button class="btn danger" id="mOk" style="flex:1" disabled>Delete</button></div>'
+      '<button class="btn secondary" id="mCancel" style="flex:1">' + T('Cancel') + '</button>' +
+      '<button class="btn danger" id="mOk" style="flex:1" disabled>' + T('Delete') + '</button></div>'
     );
     $('delConfirm').addEventListener('input', function () {
       $('mOk').disabled = $('delConfirm').value.trim().toUpperCase() !== 'DELETE';
@@ -1129,7 +1469,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       save();
       closeModal();
       render();
-      toast('Deleted. You can restore it from Recently deleted.');
+      toast(T('Deleted. You can restore it from Recently deleted.'));
     };
   }
 
@@ -1141,25 +1481,25 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     state.items.push(it);
     save();
     render();
-    toast('Restored ' + it.name + ' (' + fmt(it.count) + ')');
+    toast(T('Restored {0} ({1})', nameOf(it), fmt(it.count)));
   }
 
   function openEdit(id) {
     var it = find(id);
     if (!it) return;
     openModal(
-      '<h3>Edit “' + esc(it.name) + '”</h3>' +
-      '<label for="eName">Name</label><input id="eName" value="' + esc(it.name) + '" autocomplete="off">' +
-      '<label for="eTarget">Target</label><input id="eTarget" type="text" inputmode="numeric" value="' + it.target + '" autocomplete="off">' +
-      '<label for="eSched">Schedule</label><select id="eSched">' + schedOptions(schedOf(it)) + '</select>' +
-      '<label for="eCount">' + (schedOf(it) ? 'Count this round' : 'Current count') + '</label><input id="eCount" type="text" inputmode="numeric" value="' + it.count + '" autocomplete="off">' +
-      '<label for="eWords">Voice words (separated by commas)</label>' +
-      '<div class="row"><input id="eWords" value="' + esc(it.words.join(', ')) + '" autocomplete="off">' +
-      '<button class="btn secondary" id="eRec" type="button" style="white-space:nowrap">🎙️ Record</button></div>' +
-      '<div class="small" style="margin-top:6px">Tap Record and say the dhikr once to teach voice mode.</div>' +
+      '<h3>' + T('Edit “{0}”', esc(nameOf(it))) + '</h3>' +
+      '<label for="eName">' + T('Name') + '</label><input id="eName" dir="auto" value="' + esc(it.name) + '" autocomplete="off">' +
+      '<label for="eTarget">' + T('Target') + '</label><input id="eTarget" type="text" inputmode="numeric" value="' + it.target + '" autocomplete="off">' +
+      '<label for="eSched">' + T('Schedule') + '</label><select id="eSched">' + schedOptions(schedOf(it)) + '</select>' +
+      '<label for="eCount">' + (schedOf(it) ? T('Count this round') : T('Current count')) + '</label><input id="eCount" type="text" inputmode="numeric" value="' + it.count + '" autocomplete="off">' +
+      '<label for="eWords">' + T('Voice words (separated by commas)') + '</label>' +
+      '<div class="row"><input id="eWords" dir="auto" value="' + esc(it.words.join(', ')) + '" autocomplete="off">' +
+      '<button class="btn secondary" id="eRec" type="button" style="white-space:nowrap">' + T('🎙️ Record') + '</button></div>' +
+      '<div class="small" style="margin-top:6px">' + T('Tap Record and say the dhikr once to teach voice mode.') + '</div>' +
       '<div class="row" style="margin-top:14px">' +
-      '<button class="btn secondary" id="mCancel" style="flex:1">Cancel</button>' +
-      '<button class="btn" id="mOk" style="flex:1">Save</button></div>'
+      '<button class="btn secondary" id="mCancel" style="flex:1">' + T('Cancel') + '</button>' +
+      '<button class="btn" id="mOk" style="flex:1">' + T('Save') + '</button></div>'
     );
     $('eRec').onclick = function () { recordInto($('eWords'), $('eRec')); };
     $('mCancel').onclick = closeModal;
@@ -1167,15 +1507,15 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       var name = $('eName').value.trim();
       var target = readNumber($('eTarget').value);
       var count = readNumber($('eCount').value);
-      if (!name) { toast('Please enter a name'); return; }
-      if (!(target > 0)) { toast('Please enter a target number'); return; }
-      if (!(count >= 0)) { toast('Please enter a count'); return; }
+      if (!name) { toast(T('Please enter a name')); return; }
+      if (!(target > 0)) { toast(T('Please enter a target number')); return; }
+      if (!(count >= 0)) { toast(T('Please enter a count')); return; }
       count = Math.min(count, target);
       if (count !== it.count &&
-          !confirm('Change the count of ' + name + ' from ' + fmt(it.count) + ' to ' + fmt(count) + '?')) return;
+          !confirm(T('Change the count of {0} from {1} to {2}?', name, fmt(it.count), fmt(count)))) return;
       var sched = $('eSched').value;
       if (sched && sched !== schedOf(it) && count > 0 &&
-          !confirm(name + ' will start again from 0 ' + SCHED_WHEN[sched] + '. Its count so far is kept in its all-time total. Change it?')) return;
+          !confirm(T('{0} will start again from 0 {1}. Its count so far is kept in its all-time total. Change it?', name, T(SCHED_WHEN[sched])))) return;
       it.name = name;
       it.target = target;
       if (count !== it.count) { it.count = count; hist = hist.filter(function (h) { return h.id !== id; }); }
@@ -1185,7 +1525,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       save();
       closeModal();
       render();
-      toast('Saved');
+      toast(T('Saved'));
     };
   }
 
@@ -1209,6 +1549,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var idleWaiters = [];
   var fails = 0, denials = 0, retryTimer = 0, awayAt = 0, lastHeard = 0;
   var micOK = false;     // a listener has started on this page, so the microphone is allowed
+  var startedIn = {};    // voice languages that have started on this phone (it can recognise them)
   var wakeLock = null, wakeWanted = false, wakePending = false, lastWakeTry = 0;
   var wakeOK = null;     // the phone agreed to keep the screen on (true), refused (false), not asked yet (null)
   var lastTouch = Date.now(), offBySelf = false, tipClosed = false;
@@ -1232,7 +1573,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     if (voiceOn && !awayAt) { // switch the listener over to the new language
       closeSession();
       fails = 0;
-      vstatus('Starting the microphone…');
+      vstatus(T('Starting the microphone…'));
       listen();
     }
   });
@@ -1240,7 +1581,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function vstatus(t) { $('voiceStatus').textContent = t; }
   function setVoiceUI() {
     var b = $('voiceBtn');
-    b.textContent = voiceOn ? '⏹ Stop voice counting' : '🎙️ Start voice counting';
+    b.textContent = voiceOn ? T('⏹ Stop voice counting') : T('🎙️ Start voice counting');
     b.classList.toggle('listening', voiceOn);
   }
 
@@ -1294,7 +1635,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     save();
     keepAwake(voiceOn && !awayAt);
     renderManage();
-    toast(state.screenOn ? 'The screen stays on while Tasbeeh is open' : 'The screen can turn off by itself again');
+    toast(state.screenOn ? T('The screen stays on while Tasbeeh is open') : T('The screen can turn off by itself again'));
   });
 
   // Count each dhikr in a piece of heard text. Longer phrases are matched first; a phrase
@@ -1384,7 +1725,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       markIdle(r);
       if (live()) h.end();
     }
-    r.onstart = function () { micOK = true; denials = 0; if (live()) { vlogAdd('started'); if (h.start) h.start(); } };
+    r.onstart = function () { micOK = true; denials = 0; startedIn[r.lang] = true; if (live()) { vlogAdd('started'); if (h.start) h.start(); } };
     r.onaudiostart = function () { if (live()) { vlogAdd('sound coming in'); if (h.audio) h.audio(); } };
     r.onresult = function (e) { if (live()) h.result(e); };
     r.onerror = function (e) {
@@ -1414,12 +1755,12 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   // ----- Counting -----
   function startVoice() {
-    if (!SR) { vstatus('Voice counting is not supported in this browser.'); return; }
+    if (!SR) { vstatus(T('Voice counting is not supported in this browser.')); return; }
     if (rollover()) render();
     var withWords = state.items.filter(function (i) { return i.words.length; });
-    if (!withWords.length) { vstatus('Add a dhikr with voice words first (Manage dhikr).'); return; }
+    if (!withWords.length) { vstatus(T('Add a dhikr with voice words first (Manage dhikr).')); return; }
     if (!withWords.some(function (i) { return i.count < i.target; })) {
-      vstatus('Everything with voice words is already complete. MashaAllah! Add a dhikr or start a new round.');
+      vstatus(T('Everything with voice words is already complete. MashaAllah! Add a dhikr or start a new round.'));
       return;
     }
     cancelRecording();
@@ -1430,7 +1771,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     $('heard').textContent = '';
     setVoiceUI();
     keepAwake(true);
-    vstatus('Starting the microphone…');
+    vstatus(T('Starting the microphone…'));
     vlogAdd('voice on, ' + (state.lang || 'ar-SA') + ', ' + withWords.length + ' dhikr with voice words');
     $('voiceLog').hidden = false;
     listen();
@@ -1445,7 +1786,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     setVoiceUI();
     keepAwake(false);
     $('voiceTip').hidden = true;
-    vstatus(msg || 'Stopped.');
+    vstatus(msg || T('Stopped.'));
   }
 
   // Start a fresh listener for voice counting
@@ -1486,7 +1827,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     if (s.audio) return;
     s.audio = true;
     if (fails) lastHeard = Date.now(); // working again after failures: a fresh 30 seconds before "nothing heard"
-    vstatus(Date.now() - lastHeard > QUIET_MS ? QUIET : LISTENING);
+    vstatus(T(Date.now() - lastHeard > QUIET_MS ? QUIET : LISTENING));
     quietWatch(s);
   }
 
@@ -1495,7 +1836,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     watch(s, QUIET_MS, function () {
       vlogAdd('no words for 30s: fresh listener');
       closeSession();
-      vstatus(QUIET);
+      vstatus(T(QUIET));
       retryTimer = setTimeout(listen, 300);
     });
   }
@@ -1520,7 +1861,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     fails = 0;
     lastHeard = Date.now();
     quietWatch(s);
-    vstatus(LISTENING);
+    vstatus(T(LISTENING));
     var ids = Object.keys(matchCounts(last));
     var none = lastFinal && !ids.length;
     // Say so when the words only match counters that are already complete (e.g. SubhanAllah 33
@@ -1528,21 +1869,24 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var full = !added && ids.length && ids.every(function (id) { var it = find(id); return !it || it.count >= it.target; });
     if (lastFinal) vlogAdd('heard “' + last.slice(-40) + '”' + (none ? ' (no match)' : full ? ' (complete)' : ''));
     if (last.length > 90) last = '…' + last.slice(-90);
-    $('heard').textContent = 'Heard: “' + last + '”' + (none ? ' — not recognised' : full ? ' — already complete ✓' : '');
+    $('heard').textContent = T('Heard: “{0}”', last) + (none ? T(' — not recognised') : full ? T(' — already complete ✓') : '');
   }
 
   function onVoiceError(s, code) {
     s.err = code;
+    // A phone that can't do Urdu speech says so as "not available" before voice ever starts in Urdu
+    if (code === 'language-not-supported' || (code === 'service-not-allowed' && state.lang === 'ur-PK' && !startedIn['ur-PK'])) {
+      stopVoice(T('This phone can’t recognise {0} speech. Try Arabic: it hears the adhkar well.', langName(state.lang)));
+      return;
+    }
     if (code === 'not-allowed' || code === 'service-not-allowed') {
       // Right after you come back to the app the phone can refuse for a moment, so if the
       // microphone worked here before, treat it as a hiccup a couple of times first
       if (!micOK || ++denials > 2) {
         stopVoice(code === 'not-allowed'
-          ? 'Microphone access is blocked. Allow it in Settings, then tap Start.'
-          : 'Speech recognition isn’t available. Check that Dictation is on in Settings and you’re online, then tap Start.');
+          ? T('Microphone access is blocked. Allow it in Settings, then tap Start.')
+          : T('Speech recognition isn’t available. Check that Dictation is on in Settings and you’re online, then tap Start.'));
       }
-    } else if (code === 'language-not-supported') {
-      stopVoice('This phone can’t recognise the chosen language. Try the other one.');
     }
     // Any other error ends this listener; onVoiceEnd decides when to try again
   }
@@ -1574,16 +1918,16 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     fails++;
     var wait = Math.min(MAX_WAIT, 300 * Math.pow(2, fails - 1));
     vlogAdd('failed (' + (s.err || 'no sound') + '), try ' + fails + ' in ' + (wait / 1000) + 's');
-    vstatus(fails < 8 ? problem(s.err) + ' Trying again…'
-      : s.err === 'network' ? 'No connection for voice. Still trying… Check your internet, or tap Stop.'
-        : 'The microphone keeps getting cut off. Still trying… Close other apps that use the microphone, or tap Stop.');
+    vstatus(fails < 8 ? problem(s.err) + ' ' + T('Trying again…')
+      : s.err === 'network' ? T('No connection for voice. Still trying… Check your internet, or tap Stop.')
+        : T('The microphone keeps getting cut off. Still trying… Close other apps that use the microphone, or tap Stop.'));
     // Now and then, ask for the microphone directly: after another app had it, that wakes it up
     if (micOK && (fails === 3 || fails % 15 === 0)) {
       wakeMic(function (err) {
         vlogAdd('microphone check: ' + (err || 'ok'));
         if (!voiceOn || awayAt || sess || document.hidden) return;
-        if (err === 'NotAllowedError') { stopVoice('Microphone access is blocked. Allow it in Settings, then tap Start.'); return; }
-        if (err === 'NotReadableError' || err === 'AbortError') vstatus('Another app may be using the microphone. Trying again…');
+        if (err === 'NotAllowedError') { stopVoice(T('Microphone access is blocked. Allow it in Settings, then tap Start.')); return; }
+        if (err === 'NotReadableError' || err === 'AbortError') vstatus(T('Another app may be using the microphone. Trying again…'));
         retryTimer = setTimeout(listen, 300);
       });
       return;
@@ -1592,10 +1936,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   function problem(err) {
-    if (err === 'network') return 'Voice lost its connection.';
-    if (err === 'audio-capture') return 'The microphone is busy or was interrupted.';
-    if (err === 'no-start' || err === 'no-audio' || err === 'start') return 'The microphone didn’t start.';
-    return 'Voice was interrupted.';
+    if (err === 'network') return T('Voice lost its connection.');
+    if (err === 'audio-capture') return T('The microphone is busy or was interrupted.');
+    if (err === 'no-start' || err === 'no-audio' || err === 'start') return T('The microphone didn’t start.');
+    return T('Voice was interrupted.');
   }
 
   // Ask for the microphone directly for a moment. After another app has used it, this can
@@ -1625,13 +1969,13 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     clearTimeout(retryTimer);
     if (sess && sess.kind === 'count') closeSession();
     keepAwake(false);
-    vstatus('Paused while you’re away. It carries on when you come back.');
+    vstatus(T('Paused while you’re away. It carries on when you come back.'));
   }
 
   function resumeVoice() {
     if (!voiceOn || !awayAt || document.hidden) return;
     if (Date.now() - awayAt > RESUME_WITHIN) {
-      stopVoice('Voice stopped while you were away. Tap Start to continue.');
+      stopVoice(T('Voice stopped while you were away. Tap Start to continue.'));
       return;
     }
     vlogAdd('back after ' + Math.round((Date.now() - awayAt) / 1000) + 's');
@@ -1639,7 +1983,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     fails = 0; denials = 0;
     lastHeard = Date.now();
     keepAwake(true);
-    vstatus('Starting the microphone again…');
+    vstatus(T('Starting the microphone again…'));
     if (offBySelf && !tipClosed) showScreenTip();
     offBySelf = false;
     clearTimeout(retryTimer);
@@ -1651,10 +1995,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function showScreenTip() {
     var ua = navigator.userAgent;
     var apple = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    $('voiceTipText').textContent = '💡 The screen turned off, which pauses voice counting. ' +
-      (apple ? 'To keep it on: Settings → Display & Brightness → Auto-Lock → Never. Low Power Mode also turns the screen off after 30 seconds.'
-        : /Android/.test(ua) ? 'To keep it on longer: Settings → Display → Screen timeout.'
-          : 'Set a longer screen timeout in your device’s settings to keep it on.');
+    $('voiceTipText').textContent = T('💡 The screen turned off, which pauses voice counting.') + ' ' +
+      (apple ? T('To keep it on: Settings → Display & Brightness → Auto-Lock → Never. Low Power Mode also turns the screen off after 30 seconds.')
+        : /Android/.test(ua) ? T('To keep it on longer: Settings → Display → Screen timeout.')
+          : T('Set a longer screen timeout in your device’s settings to keep it on.'));
     $('voiceTip').hidden = false;
   }
   $('voiceTipOk').addEventListener('click', function () { tipClosed = true; $('voiceTip').hidden = true; });
@@ -1677,15 +2021,16 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var wa = waNumber ? 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent('Tasbeeh app — A problem:\n\nVoice counting isn’t working well.\n\n' + text) : '';
     var link = wa || suggestLink;
     openModal(
-      '<h3>Voice report</h3><div class="small">This shows what voice counting heard and did on this phone, and nothing else. ' +
-      (wa ? 'Send it to us on WhatsApp' : link ? 'Copy it and send it to us in the Suggestions group on WhatsApp' : 'Copy it and send it to us') +
-      ', with a few words on what went wrong, so we can fix it.</div>' +
+      '<h3>' + T('Voice report') + '</h3><div class="small">' + T('This shows what voice counting heard and did on this phone, and nothing else.') + ' ' +
+      (wa ? T('Send it to us on WhatsApp with a few words on what went wrong, so we can fix it.')
+        : link ? T('Copy it and send it to us in the Suggestions group on WhatsApp with a few words on what went wrong, so we can fix it.')
+          : T('Copy it and send it to us with a few words on what went wrong, so we can fix it.')) + '</div>' +
       '<textarea id="vrText" readonly style="margin-top:8px;min-height:180px">' + esc(text) + '</textarea>' +
       '<div class="row" style="margin-top:12px">' +
-      '<button class="btn secondary" id="mCancel" style="flex:1">Close</button>' +
-      '<button class="btn" id="mOk" style="flex:1">Copy</button></div>' +
+      '<button class="btn secondary" id="mCancel" style="flex:1">' + T('Close') + '</button>' +
+      '<button class="btn" id="mOk" style="flex:1">' + T('Copy') + '</button></div>' +
       (link ? '<a class="btn secondary wide" id="vrSend" target="_blank" rel="noopener" style="margin-top:8px">' +
-        (wa ? 'Send on WhatsApp' : 'Open Suggestions group') + '</a>' : '')
+        (wa ? T('Send on WhatsApp') : T('Open Suggestions group')) + '</a>' : '')
     );
     if (link) $('vrSend').href = link;
     $('mCancel').onclick = closeModal;
@@ -1695,10 +2040,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
         ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
         var ok = false;
         try { ok = document.execCommand('copy'); } catch (e) {}
-        toast(ok ? 'Voice report copied' : 'Select all the text and tap Copy');
+        toast(ok ? T('Voice report copied') : T('Select all the text and tap Copy'));
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { toast('Voice report copied'); }, manual);
+        navigator.clipboard.writeText(text).then(function () { toast(T('Voice report copied')); }, manual);
       } else manual();
     };
   });
@@ -1719,20 +2064,20 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var s = sess;
     if (!s || s.kind !== 'record') return;
     closeSession();
-    s.btn.textContent = '🎙️ Record';
+    s.btn.textContent = T('🎙️ Record');
   }
 
   function recordInto(input, btn) {
-    if (!SR) { toast('Voice is not supported in this browser'); return; }
+    if (!SR) { toast(T('Voice is not supported in this browser')); return; }
     if (sess && sess.kind === 'record') { // tapped again while listening: cancel
       var same = sess.btn === btn;
       cancelRecording();
       if (same) return;
     }
-    if (voiceOn) stopVoice('Voice counting paused while recording a voice word. Tap Start to continue.');
+    if (voiceOn) stopVoice(T('Voice counting paused while recording a voice word. Tap Start to continue.'));
     var s = { kind: 'record', btn: btn, got: false, err: '' };
     sess = s;
-    btn.textContent = 'Listening…';
+    btn.textContent = T('Listening…');
     whenIdle(function () {
       if (sess !== s) return;
       try {
@@ -1745,15 +2090,15 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
             if (words.map(norm).indexOf(norm(tr)) === -1) words.push(tr);
             input.value = words.join(', ');
             input.dispatchEvent(new Event('input'));
-            toast('Saved voice word: “' + tr + '”');
+            toast(T('Saved voice word: “{0}”', tr));
           },
           error: function (code) { s.err = code; },
           end: function () { finishRecording(s); }
         });
       } catch (err) {
         sess = null;
-        btn.textContent = '🎙️ Record';
-        toast('Could not start the microphone. Try again.');
+        btn.textContent = T('🎙️ Record');
+        toast(T('Could not start the microphone. Try again.'));
         return;
       }
       // Stop after 10 seconds and keep what was heard; if it hangs, give up 3 seconds later
@@ -1767,13 +2112,13 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function finishRecording(s) {
     clearTimeout(s.timer);
     if (sess === s) sess = null;
-    s.btn.textContent = '🎙️ Record';
+    s.btn.textContent = T('🎙️ Record');
     if (s.got) return;
     var e = s.err;
-    toast(e === 'not-allowed' || e === 'service-not-allowed' ? 'Microphone access is blocked. Allow it in Settings.'
-      : e === 'audio-capture' ? 'The microphone is busy. Close other apps using it and try again.'
-      : e === 'network' ? 'Voice can’t connect. Check your internet and try again.'
-      : 'Didn’t catch that. Tap Record and say it once more.');
+    toast(e === 'not-allowed' || e === 'service-not-allowed' ? T('Microphone access is blocked. Allow it in Settings.')
+      : e === 'audio-capture' ? T('The microphone is busy. Close other apps using it and try again.')
+      : e === 'network' ? T('Voice can’t connect. Check your internet and try again.')
+      : T('Didn’t catch that. Tap Record and say it once more.'));
   }
 
   // ---------- Backup and restore ----------
@@ -1790,16 +2135,20 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     return new TextDecoder().decode(bytes);
   }
   function fmtDate(t) {
-    try { return new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
+    try {
+      // Urdu: the date reads right to left, the time left to right
+      if (uiLang === 'ur') return new Date(t).toLocaleDateString('ur-PK', { dateStyle: 'medium' }) + '، ' + clock(t);
+      return new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+    }
     catch (e) { return new Date(t).toString(); }
   }
 
   function backupText() {
-    var lines = ['Tasbeeh backup — ' + fmtDate(Date.now())];
+    var lines = [T('Tasbeeh backup — {0}', fmtDate(Date.now()))];
     state.items.forEach(function (it) {
-      lines.push(it.name + (schedOf(it) ? ' (' + SCHED_WHEN[schedOf(it)] + ')' : '') + ': ' + fmt(it.count) + ' / ' + fmt(it.target));
+      lines.push(it.name + (schedOf(it) ? ' (' + T(SCHED_WHEN[schedOf(it)]) + ')' : '') + ': ' + fmt(it.count) + ' / ' + fmt(it.target));
     });
-    lines.push('', 'Keep everything below to restore:');
+    lines.push('', T('Keep everything below to restore:'));
     lines.push('CODE:' + b64enc(JSON.stringify({ app: 'tasbeeh', v: 4, data: state })));
     return lines.join('\n');
   }
@@ -1826,7 +2175,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var out = {
       items: d.items.map(clean).filter(Boolean),
       deleted: (Array.isArray(d.deleted) ? d.deleted : []).map(clean).filter(Boolean),
-      lang: d.lang === 'en-US' ? 'en-US' : 'ar-SA'
+      lang: d.lang === 'en-US' || d.lang === 'ur-PK' ? d.lang : 'ar-SA'
     };
     if (d.lastBackup) out.lastBackup = d.lastBackup;
     var p = d.place, lat = p && Number(p.lat), lng = p && Number(p.lng);
@@ -1845,6 +2194,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     }
     if (Number(d.supportAskedAt) > 0) out.supportAskedAt = Number(d.supportAskedAt);
     if (typeof d.screenOn === 'boolean') out.screenOn = d.screenOn;
+    if (d.uiLang === 'ur' || d.uiLang === 'en') out.uiLang = d.uiLang;
     if (Number(d.presetWordsV) > 0) out.presetWordsV = Math.floor(Number(d.presetWordsV));
     return out;
   }
@@ -1861,7 +2211,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   function renderBackup() {
-    $('backupBtn').textContent = '💾 Backup & restore · last backup: ' + (state.lastBackup ? fmtDate(state.lastBackup) : 'never');
+    $('backupBtn').textContent = T('💾 Backup & restore · last backup: {0}', state.lastBackup ? fmtDate(state.lastBackup) : T('never'));
     var hasSafety = false;
     try { hasSafety = !!localStorage.getItem(SAFETY_KEY); } catch (e) {}
     $('undoRestore').hidden = !hasSafety;
@@ -1871,16 +2221,16 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     state.lastBackup = Date.now();
     save();
     renderBackup();
-    toast('Backup saved ✓');
+    toast(T('Backup saved ✓'));
   }
 
   function showBackupText(text) {
     openModal(
-      '<h3>Your backup</h3><div class="small">Copy all of this and keep it in Notes.</div>' +
-      '<textarea id="bkText" readonly style="margin-top:8px;min-height:180px">' + esc(text) + '</textarea>' +
+      '<h3>' + T('Your backup') + '</h3><div class="small">' + T('Copy all of this and keep it in Notes.') + '</div>' +
+      '<textarea id="bkText" dir="ltr" readonly style="margin-top:8px;min-height:180px">' + esc(text) + '</textarea>' +
       '<div class="row" style="margin-top:12px">' +
-      '<button class="btn secondary" id="mCancel" style="flex:1">Close</button>' +
-      '<button class="btn" id="mOk" style="flex:1">Copy</button></div>'
+      '<button class="btn secondary" id="mCancel" style="flex:1">' + T('Close') + '</button>' +
+      '<button class="btn" id="mOk" style="flex:1">' + T('Copy') + '</button></div>'
     );
     $('mCancel').onclick = closeModal;
     $('mOk').onclick = function () {
@@ -1888,8 +2238,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) {}
-      if (ok) { closeModal(); backupDone(); toast('Backup copied. Paste it into Notes.'); }
-      else toast('Select all the text and tap Copy');
+      if (ok) { closeModal(); backupDone(); toast(T('Backup copied. Paste it into Notes.')); }
+      else toast(T('Select all the text and tap Copy'));
     };
   }
 
@@ -1901,12 +2251,12 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   $('makeBackup').addEventListener('click', function () {
     var text = backupText();
     if (navigator.share) {
-      navigator.share({ title: 'Tasbeeh backup', text: text }).then(backupDone).catch(function (e) {
+      navigator.share({ title: T('Tasbeeh backup'), text: text }).then(backupDone).catch(function (e) {
         if (e && e.name === 'AbortError') return;
         showBackupText(text);
       });
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { backupDone(); toast('Backup copied. Paste it into Notes.'); })
+      navigator.clipboard.writeText(text).then(function () { backupDone(); toast(T('Backup copied. Paste it into Notes.')); })
         .catch(function () { showBackupText(text); });
     } else {
       showBackupText(text);
@@ -1915,6 +2265,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   function applyState(next) {
     if (voiceOn) stopVoice();
+    next.uiLang = uiLang;
     state = next;
     hist = [];
     refreshPresetWords(); // a backup from an older version gets the newer voice words too
@@ -1928,37 +2279,37 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   $('restoreBtn').addEventListener('click', function () {
     var d = parseBackup($('restoreText').value);
-    if (!d) { toast('That doesn’t look like a Tasbeeh backup. Paste the whole text.'); return; }
+    if (!d) { toast(T('That doesn’t look like a Tasbeeh backup. Paste the whole text.')); return; }
     var list = d.items.length ? d.items.map(function (it) {
       return '<div>' + esc(it.name) + ': <b>' + fmt(it.count) + '</b> / ' + fmt(it.target) + '</div>';
-    }).join('') : '<div>(no dhikr)</div>';
+    }).join('') : '<div>' + T('(no dhikr)') + '</div>';
     openModal(
-      '<h3>Restore this backup?</h3><p>Your counts will be replaced with:</p>' + list +
-      '<p class="small">Your current counts are kept as a safety copy, so you can undo this.</p>' +
+      '<h3>' + T('Restore this backup?') + '</h3><p>' + T('Your counts will be replaced with:') + '</p>' + list +
+      '<p class="small">' + T('Your current counts are kept as a safety copy, so you can undo this.') + '</p>' +
       '<div class="row" style="margin-top:14px">' +
-      '<button class="btn secondary" id="mCancel" style="flex:1">Cancel</button>' +
-      '<button class="btn" id="mOk" style="flex:1">Restore</button></div>'
+      '<button class="btn secondary" id="mCancel" style="flex:1">' + T('Cancel') + '</button>' +
+      '<button class="btn" id="mOk" style="flex:1">' + T('Restore') + '</button></div>'
     );
     $('mCancel').onclick = closeModal;
     $('mOk').onclick = function () {
       try { localStorage.setItem(SAFETY_KEY, JSON.stringify(state)); }
-      catch (e) { toast('⚠️ Could not make a safety copy, so nothing was changed'); closeModal(); return; }
+      catch (e) { toast(T('⚠️ Could not make a safety copy, so nothing was changed')); closeModal(); return; }
       applyState(d);
       $('restoreText').value = '';
       closeModal();
-      toast('Backup restored ✓');
+      toast(T('Backup restored ✓'));
     };
   });
 
   $('undoRestore').addEventListener('click', function () {
     var prev = null;
     try { prev = sanitize(JSON.parse(localStorage.getItem(SAFETY_KEY))); } catch (e) {}
-    if (!prev) { toast('No safety copy found'); return; }
-    if (!confirm('Go back to the counts you had before the last restore?')) return;
+    if (!prev) { toast(T('No safety copy found')); return; }
+    if (!confirm(T('Go back to the counts you had before the last restore?'))) return;
     applyState(prev);
     try { localStorage.removeItem(SAFETY_KEY); } catch (e) {}
     renderBackup();
-    toast('Restore undone ✓');
+    toast(T('Restore undone ✓'));
   });
 
   // ---------- Tabs ----------
@@ -1992,19 +2343,19 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   $('fbSend').addEventListener('click', function () {
     var text = $('fbText').value.trim();
-    if (!text) { toast('Please write your message first'); return; }
-    var msg = 'Tasbeeh app — ' + $('fbType').value + ':\n\n' + text;
+    if (!text) { toast(T('Please write your message first')); return; }
+    var msg = T('Tasbeeh app — {0}:', $('fbType').value) + '\n\n' + text;
     window.open('https://wa.me/' + waNumber + '?text=' + encodeURIComponent(msg), '_blank');
     $('fbText').value = '';
-    toast('JazakAllahu khayran for your feedback!');
+    toast(T('JazakAllahu khayran for your feedback!'));
   });
 
   $('shareApp').addEventListener('click', function () {
-    var text = 'Tasbeeh: a free dhikr counter with voice counting. No ads, and your counts stay on your phone.';
+    var text = T('Tasbeeh: a free dhikr counter with voice counting. No ads, and your counts stay on your phone.');
     if (navigator.share) {
       navigator.share({ title: 'Tasbeeh', text: text, url: APP_URL }).catch(function () {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text + ' ' + APP_URL).then(function () { toast('Link copied'); });
+      navigator.clipboard.writeText(text + ' ' + APP_URL).then(function () { toast(T('Link copied')); });
     } else {
       toast(APP_URL);
     }
@@ -2037,8 +2388,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     $('freeBtn').hidden = sup || !FREE_FOR_THOSE_IN_NEED;
     $('supporterNote').hidden = !sup;
     $('supporterNote').textContent = paid
-      ? '⭐ Your extras are unlocked. JazakAllahu khayran for supporting Tasbeeh!'
-      : '⭐ Your extras are unlocked. If things get easier, please consider supporting Tasbeeh.';
+      ? T('⭐ Your extras are unlocked. JazakAllahu khayran for supporting Tasbeeh!')
+      : T('⭐ Your extras are unlocked. If things get easier, please consider supporting Tasbeeh.');
     $('badge').hidden = !paid;
     $('extrasLocked').hidden = sup;
     $('extrasOpen').hidden = !sup;
@@ -2049,7 +2400,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     save();
     applyTheme();
     render();
-    toast(via === 'code' ? 'JazakAllahu khayran! Your supporter extras are unlocked ⭐' : 'Extras unlocked. May Allah make things easy for you.');
+    toast(via === 'code' ? T('JazakAllahu khayran! Your supporter extras are unlocked ⭐') : T('Extras unlocked. May Allah make things easy for you.'));
   }
 
   function sha256hex(text) {
@@ -2061,20 +2412,20 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // Codes are checked by their fingerprint: capitals and digits only, so dashes and spaces don't matter
   function tryCode() {
     var code = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!code) { toast('Please type your supporter code'); return; }
-    if (!window.crypto || !crypto.subtle) { toast('This browser can’t check codes. Please update it and try again.'); return; }
+    if (!code) { toast(T('Please type your supporter code')); return; }
+    if (!window.crypto || !crypto.subtle) { toast(T('This browser can’t check codes. Please update it and try again.')); return; }
     sha256hex(code).then(function (h) {
       var ok = SUPPORTER_CODES.some(function (c) { return String(c).trim().toLowerCase() === h; });
-      if (!ok) { toast('That code isn’t right. Please check it and try again.'); return; }
+      if (!ok) { toast(T('That code isn’t right. Please check it and try again.')); return; }
       $('codeIn').value = '';
       unlock('code');
-    }, function () { toast('Couldn’t check the code. Please try again.'); });
+    }, function () { toast(T('Couldn’t check the code. Please try again.')); });
   }
 
   $('codeBtn').addEventListener('click', tryCode);
   $('codeIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryCode(); });
   $('freeBtn').addEventListener('click', function () {
-    if (!confirm('Unlock the supporter extras for free?\n\nThis is for anyone who can’t afford to support right now. No questions asked.')) return;
+    if (!confirm(T('Unlock the supporter extras for free?\n\nThis is for anyone who can’t afford to support right now. No questions asked.'))) return;
     unlock('free');
   });
 
@@ -2083,10 +2434,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var days = state.days || {};
     var active = Object.keys(days).filter(function (k) { return days[k] > 0; }).length;
     var show = !isSupporter() && !!SUPPORT_LINK && active >= 7 && !(state.supportAskedAt > Date.now() - 60 * DAY_MS);
-    $('nudge').innerHTML = !show ? '' : '<div class="panel nudge"><b>💚 Is Tasbeeh helping you?</b>' +
-      '<div class="small" style="margin-top:4px">It’s free and ad-free. If you’re able to, please support it. Even a little each month keeps it going.</div>' +
-      '<div class="row"><button class="btn" data-nudge="yes" style="flex:1">Support Tasbeeh</button>' +
-      '<button class="btn secondary" data-nudge="no" style="flex:1">Not now</button></div></div>';
+    $('nudge').innerHTML = !show ? '' : '<div class="panel nudge"><b>' + T('💚 Is Tasbeeh helping you?') + '</b>' +
+      '<div class="small" style="margin-top:4px">' + T('It’s free and ad-free. If you’re able to, please support it. Even a little each month keeps it going.') + '</div>' +
+      '<div class="row"><button class="btn" data-nudge="yes" style="flex:1">' + T('Support Tasbeeh') + '</button>' +
+      '<button class="btn secondary" data-nudge="no" style="flex:1">' + T('Not now') + '</button></div></div>';
   }
   $('nudge').addEventListener('click', function (e) {
     var b = e.target.closest('[data-nudge]');
@@ -2101,8 +2452,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   function renderExtras() {
     renderSupport();
     var sup = isSupporter(), st = sup ? progressStats() : null;
-    $('extrasBtn').textContent = !sup ? '⭐ Supporter extras'
-      : '⭐ Extras' + (st.streak > 1 ? ' · 🔥 ' + st.streak + '-day streak' : '');
+    $('extrasBtn').textContent = !sup ? T('⭐ Supporter extras')
+      : T('⭐ Extras') + (st.streak > 1 ? T(' · 🔥 {0}-day streak', st.streak) : '');
     if (!sup || $('extrasPanel').hidden) return;
     renderProgress(st);
     renderFocusPick();
@@ -2129,7 +2480,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var cur = THEMES.some(function (t) { return t[0] === state.theme; }) ? state.theme : 'emerald';
     $('themes').innerHTML = THEMES.map(function (t) {
       return '<button class="sw' + (t[0] === cur ? ' on' : '') + '" data-pick="' + t[0] + '" aria-pressed="' + (t[0] === cur) + '">' +
-        '<i style="background:linear-gradient(160deg,' + t[3] + ',' + t[2] + ')"></i>' + t[1] + '</button>';
+        '<i style="background:linear-gradient(160deg,' + t[3] + ',' + t[2] + ')"></i>' + T(t[1]) + '</button>';
     }).join('');
   }
 
@@ -2139,7 +2490,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     pickSig = sig;
     var sel = $('focusPick').value;
     $('focusPick').innerHTML = state.items.map(function (it) {
-      return '<option value="' + it.id + '">' + esc(it.name) + '</option>';
+      return '<option value="' + it.id + '">' + esc(nameOf(it)) + '</option>';
     }).join('');
     if (sel && find(sel)) $('focusPick').value = sel;
     $('focusGo').disabled = !state.items.length;
@@ -2147,7 +2498,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
 
   // ----- Progress: the day's totals are kept in state.days on this phone -----
   function parseDay(k) { var p = k.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
-  function dayLabel(d) { return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function dayLabel(d) { return d.toLocaleDateString(uiLocale(), { weekday: 'short', day: 'numeric', month: 'short' }); }
 
   function progressStats() {
     var days = state.days || {}, now = new Date(), last = [], week = 0;
@@ -2182,22 +2533,22 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
         (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
     }
     var max = Math.max.apply(null, st.last.map(function (x) { return x.n; }));
-    var html = '<div class="kpis">' + kpi('Today', fmt(st.today)) + kpi('Last 7 days', fmt(st.week)) +
-      kpi('Streak', st.streak + (st.streak === 1 ? ' day' : ' days'), st.best > st.streak ? 'best ' + st.best : '') + '</div>';
+    var html = '<div class="kpis">' + kpi(T('Today'), fmt(st.today)) + kpi(T('Last 7 days'), fmt(st.week)) +
+      kpi(T('Streak'), T(st.streak === 1 ? '{0} day' : '{0} days', st.streak), st.best > st.streak ? T('best {0}', st.best) : '') + '</div>';
     if (!max) {
-      html += '<div class="small" style="margin-top:12px">Your daily totals for the last 30 days will show here as you count.</div>';
+      html += '<div class="small" style="margin-top:12px">' + T('Your daily totals for the last 30 days will show here as you count.') + '</div>';
     } else {
       var top = niceTop(max);
-      html += '<div class="readout" id="readout" aria-live="polite">Daily totals, last 30 days. Tap a day to see it.</div>' +
-        '<div class="plot" role="group" aria-label="Daily totals for the last 30 days">' +
+      html += '<div class="readout" id="readout" aria-live="polite">' + T('Daily totals, last 30 days. Tap a day to see it.') + '</div>' +
+        '<div class="plot" role="group" aria-label="' + T('Daily totals for the last 30 days') + '">' +
         '<div class="gline"><span>' + fmt(top) + '</span></div>' +
         st.last.map(function (x, i) {
           var h = x.n ? Math.max(2, Math.round(x.n / top * 100)) : 0;
           return '<button class="col" data-i="' + i + '" aria-label="' + dayLabel(x.date) + ': ' + fmt(x.n) + '">' +
             '<span class="b" style="height:' + h + '%"></span></button>';
         }).join('') + '</div>' +
-        '<div class="axis"><span>' + st.last[0].date.toLocaleDateString([], { day: 'numeric', month: 'short' }) + '</span><span>Today</span></div>' +
-        '<button class="linkbtn" id="tableToggle" style="margin-top:10px">' + (showTable ? 'Hide the list' : 'Show as a list') + '</button>' +
+        '<div class="axis"><span>' + st.last[0].date.toLocaleDateString(uiLocale(), { day: 'numeric', month: 'short' }) + '</span><span>' + T('Today') + '</span></div>' +
+        '<button class="linkbtn" id="tableToggle" style="margin-top:10px">' + (showTable ? T('Hide the list') : T('Show as a list')) + '</button>' +
         (showTable ? '<table class="days">' + st.last.slice().reverse().map(function (x) {
           return '<tr><td>' + dayLabel(x.date) + '</td><td>' + fmt(x.n) + '</td></tr>';
         }).join('') + '</table>' : '');
@@ -2235,10 +2586,11 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var it = find(focusId);
     if (!it) { closeFocus(); return; }
     var done = it.count >= it.target, p = presetOf(it), fc = $('fCount');
-    $('fName').textContent = it.name;
-    $('fAr').textContent = p ? p.ar : '';
+    $('fName').textContent = nameOf(it);
+    $('fName').classList.toggle('ar-name', !!p && nameOf(it) === p.ar);
+    $('fAr').textContent = p && nameOf(it) !== p.ar ? p.ar : '';
     fc.textContent = fmt(it.count);
-    $('fOf').textContent = done ? doneText(it) : 'of ' + fmt(it.target) + ' · ' + fmt(it.target - it.count) + ' left';
+    $('fOf').textContent = done ? doneText(it) : T('of {0} · {1} left', fmt(it.target), fmt(it.target - it.count));
     $('fBar').style.width = Math.min(100, it.count / it.target * 100).toFixed(2) + '%';
     $('focus').classList.toggle('done', done);
     if (focusShown !== -1 && it.count !== focusShown) { fc.classList.remove('pop'); void fc.offsetWidth; fc.classList.add('pop'); }
@@ -2275,16 +2627,16 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     if (checking) return;
     checking = true;
     lastCheck = Date.now();
-    if (byHand) { $('checkUpdates').disabled = true; $('updateStatus').textContent = 'Checking…'; }
+    if (byHand) { $('checkUpdates').disabled = true; $('updateStatus').textContent = T('Checking…'); }
     newerOnline().then(function (newer) {
       if (newer && !updateLater) $('updateBar').hidden = false;
       if (byHand) {
         $('updateStatus').innerHTML = newer
-          ? '✨ A new version is ready. <button class="linkbtn" data-update>Update now</button>'
-          : '✓ You have the latest version.';
+          ? T('✨ A new version is ready. <button class="linkbtn" data-update>Update now</button>')
+          : T('✓ You have the latest version.');
       }
     }, function () {
-      if (byHand) $('updateStatus').textContent = 'Couldn’t check for updates. Please check your internet connection and try again.';
+      if (byHand) $('updateStatus').textContent = T('Couldn’t check for updates. Please check your internet connection and try again.');
     }).then(function () {
       checking = false;
       $('checkUpdates').disabled = false;
@@ -2294,15 +2646,14 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   // Refresh the phone's stored copy, then open the app again from it. Counts are already saved.
   function updateNow() {
     if (voiceOn) stopVoice();
-    toast('Updating…');
+    toast(T('Updating…'));
     var url = location.pathname;
     fetch(url, { cache: 'reload' }).catch(function () {}).then(function () {
       location.replace(url + '?v=' + Date.now());
     });
   }
 
-  $('versionLine').textContent = 'Version ' + APP_VERSION;
-  $('checkUpdates').addEventListener('click', function () { checkForUpdates(true); });
+    $('checkUpdates').addEventListener('click', function () { checkForUpdates(true); });
   $('updateStatus').addEventListener('click', function (e) { if (e.target.closest('[data-update]')) updateNow(); });
   $('updateNow').addEventListener('click', updateNow);
   $('updateLater').addEventListener('click', function () { updateLater = true; $('updateBar').hidden = true; });
@@ -2311,17 +2662,56 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     if (!document.hidden && Date.now() - lastCheck > 3600000) checkForUpdates(false);
   });
 
+  // ---------- Switching the app's language ----------
+  // Page text marked data-t (and data-tp placeholders, data-ta labels) is swapped in place;
+  // everything the script draws is drawn again through T().
+  function applyLang() {
+    var ur = uiLang === 'ur';
+    document.documentElement.lang = ur ? 'ur' : 'en';
+    document.documentElement.dir = ur ? 'rtl' : 'ltr';
+    function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+    each('[data-t]', function (el) {
+      if (el.enText == null) el.enText = el.innerHTML;
+      el.innerHTML = ur ? UR[el.enText.replace(/\s+/g, ' ').trim()] || el.enText : el.enText;
+    });
+    each('[data-tp]', function (el) {
+      if (el.enText == null) el.enText = el.getAttribute('placeholder') || '';
+      el.setAttribute('placeholder', T(el.enText));
+    });
+    each('[data-ta]', function (el) {
+      if (el.enAria == null) el.enAria = el.getAttribute('aria-label') || '';
+      el.setAttribute('aria-label', T(el.enAria));
+    });
+    $('langBtn').textContent = ur ? 'English' : 'اردو';
+    $('langBtn').setAttribute('lang', ur ? 'en' : 'ur');
+    setVoiceUI();
+    if (!voiceOn) vstatus(T('Keep this app open on screen while it listens.'));
+    $('manageBtn').textContent = $('managePanel').hidden ? T('⚙️ Manage dhikr (add, edit, delete)') : T('Close manage');
+    $('newSched').innerHTML = schedOptions($('newSched').value);
+    if (!(sess && sess.kind === 'record' && sess.btn === $('newRec'))) $('newRec').textContent = T('🎙️ Record');
+    $('versionLine').textContent = T('Version {0}', APP_VERSION);
+    pickSig = ''; // the focus-mode list shows names in the new language
+    renderBackup();
+    render();
+  }
+
+  $('langBtn').addEventListener('click', function () {
+    uiLang = uiLang === 'ur' ? 'en' : 'ur';
+    state.uiLang = uiLang;
+    save();
+    applyLang();
+  });
+
   // ---------- Start ----------
   rollover();
   applyTheme();
-  renderBackup();
-  render();
+  applyLang();
   keepAwake(false); // the screen stays on while the app is open (if that setting is on)
-  if (migrated) toast('Your earlier counts were loaded ✓');
+  if (migrated) toast(T('Your earlier counts were loaded ✓'));
   // Just updated: tidy the address and say so
   if (/[?&]v=\d+/.test(location.search)) {
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
-    toast('Updated to the latest version ✓');
+    toast(T('Updated to the latest version ✓'));
   }
 
   // While the app is open, start new rounds at prayer times and at midnight
