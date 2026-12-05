@@ -434,7 +434,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   var FREE_FOR_THOSE_IN_NEED = true;
   // ============================================
 
-  var APP_VERSION = '2026-12-02.2'; // change with every update (see rule 5 at the top)
+  var APP_VERSION = '2026-12-05'; // change with every update (see rule 5 at the top)
   // Exactly what this copy of the app runs, so "Check for updates" can tell when a newer one is online
   var BUILT = {
     script: (document.currentScript && document.currentScript.textContent) || '',
@@ -507,6 +507,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     'The microphone keeps getting cut off. Still trying… Close other apps that use the microphone, or tap Stop.': 'مائیکروفون بار بار کٹ رہا ہے۔ کوشش جاری ہے… مائیکروفون استعمال کرنے والی دوسری ایپس بند کریں، یا بند کریں دبائیں۔',
     'Everything with voice words is already complete. MashaAllah! Add a dhikr or start a new round.': 'آواز کے الفاظ والے سب اذکار مکمل ہو چکے ہیں۔ ماشاءاللہ! کوئی نیا ذکر شامل کریں یا نیا دور شروع کریں۔',
     ' — already complete ✓': ' — پہلے ہی مکمل ✓',
+    ' — not in your list: {0}': ' — آپ کی فہرست میں نہیں: {0}',
     '💡 The screen turned off, which pauses voice counting.': '💡 اسکرین بند ہو گئی تھی، اور اسکرین بند ہونے سے آواز سے گنتی رک جاتی ہے۔',
     'To keep it on: Settings → Display & Brightness → Auto-Lock → Never. Low Power Mode also turns the screen off after 30 seconds.': 'اسکرین روشن رکھنے کے لیے: Settings → Display & Brightness → Auto-Lock → Never۔ Low Power Mode بھی 30 سیکنڈ بعد اسکرین بند کر دیتا ہے۔',
     'To keep it on longer: Settings → Display → Screen timeout.': 'اسکرین زیادہ دیر روشن رکھنے کے لیے: Settings → Display → Screen timeout۔',
@@ -784,10 +785,14 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     { name: 'SubhanAllahi wa bihamdihi, SubhanAllahil Azeem', base: ['SubhanAllahi wa bihamdihi', 'SubhanAllahil Azeem'],
       words: ['subhanallahi wa bihamdihi subhanallahil azeem', 'subhanallah wa bihamdihi subhanallah al azeem',
         'سبحان الله وبحمده سبحان الله العظيم'] },
+    { name: 'Subhana Rabbiyal Azeem', base: ['SubhanAllah'], words: ['subhana rabbiyal azeem', 'سبحان ربي العظيم'] },
+    { name: "Subhana Rabbiyal A'la", base: ['SubhanAllah'], words: ["subhana rabbiyal a'la", 'سبحان ربي الاعلى'] },
     { name: 'Alhamdulillah', alias: ['tahmid', 'tahmeed', 'تحمید'],
       words: ['alhamdulillah', 'al hamdulillah', 'hamdulillah', 'alhamdu', 'الحمد لله', 'الحمدلله', 'الحمد'] },
+    { name: 'Alhamdulillahi Rabbil Alameen', base: ['Alhamdulillah'], words: ['alhamdulillahi rabbil alameen', 'الحمد لله رب العالمين'] },
     { name: 'Allahu Akbar', alias: ['takbir', 'takbeer', 'تکبیر'],
       words: ['allahu akbar', 'allah akbar', 'akbar', 'الله اكبر', 'اكبر'] },
+    { name: 'Allahu Akbar Kabira', base: ['Allahu Akbar'], words: ['allahu akbar kabira', 'الله اكبر كبيرا'] },
     { name: 'Astaghfirullah', alias: ['istighfar', 'استغفار'],
       words: ['astaghfirullah', 'astaghfir', 'astagfir', 'استغفر الله', 'استغفر'] },
     { name: 'Astaghfirullah wa atubu ilayh', base: ['Astaghfirullah'], words: ATUBU_WORDS },
@@ -859,7 +864,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   ];
   // Raise this when PRESETS gets new voice words, so they're added to the adhkar already on
   // people's phones (once: words someone removes afterwards stay removed)
-  var PRESET_WORDS_V = 3;
+  var PRESET_WORDS_V = 4;
 
   // Parts of longer adhkar that sound like another dhikr: "wa lahul-hamd" inside the tahlil
   // above is not Alhamdulillah. Voice skips over these instead of counting them.
@@ -885,15 +890,38 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   // ---------- Recognising a dhikr from its name ----------
-  // Spellings that don't change the dhikr come out the same: "AstaghfiruLlah", "Astagfirullah"
-  // and "astaghfirulla"; "Azeem" and "Azim"; "ilayh" and "ilaih". (Arabic and Urdu spellings are
-  // already evened out by norm.)
-  function fold(s) {
-    return norm(s).replace(/[a-z]+/g, function (w) {
-      return w.replace(/ee/g, 'i').replace(/oo|ou/g, 'u').replace(/gh/g, 'g').replace(/q/g, 'k').replace(/y/g, 'i')
-        .replace(/([a-z])\1+/g, '$1').replace(/([aeiou])h(?=[^aeiou]|$)/g, '$1');
+  // Letters in, letters out. Spellings that don't change the dhikr come out the same:
+  // "AstaghfiruLlah", "Astagfirullah", "astaghfirulla"; "Alhamdolillah"; "Azeem", "Azim";
+  // "ilayh", "ilaih"; "dhanb", "zanb". (Arabic and Urdu spellings are evened out by norm.)
+  // Each letter remembers which word of the text it came from, so a short word can be matched
+  // as a whole word only.
+  function foldTokens(text) {
+    var cs = [];
+    String(text == null ? '' : text).split(/[\s\p{P}\p{S}\p{Z}]+/u).forEach(function (w, k) {
+      var n = norm(w);
+      for (var i = 0; i < n.length; i++) cs.push({ c: n.charAt(i), k: k });
     });
+    function latin(c) { return c >= 'a' && c <= 'z'; }
+    function vowel(c) { return c === 'a' || c === 'e' || c === 'i' || c === 'o' || c === 'u'; }
+    // (each change stays inside one word, so words said one after another never run together)
+    var out = [];
+    for (var i = 0; i < cs.length; i++) { // gh kh dh → g k z
+      var a = cs[i], b = cs[i + 1];
+      if (b && b.k === a.k && b.c === 'h' && (a.c === 'g' || a.c === 'k' || a.c === 'd')) { out.push({ c: a.c === 'd' ? 'z' : a.c, k: a.k }); i++; }
+      else out.push(a);
+    }
+    var swap = { q: 'k', y: 'i', e: 'i', o: 'u' };
+    out = out.map(function (x) { return swap[x.c] ? { c: swap[x.c], k: x.k } : x; });
+    out = out.filter(function (x, j, all) { // the same letter twice: once
+      return !(j && latin(x.c) && all[j - 1].c === x.c && all[j - 1].k === x.k);
+    });
+    out = out.filter(function (x, j, all) { // an h after a vowel, unless a vowel follows: "allah" = "alla"
+      var p = all[j - 1], n = all[j + 1];
+      return !(x.c === 'h' && p && p.k === x.k && vowel(p.c) && !(n && n.k === x.k && vowel(n.c)));
+    });
+    return { s: out.map(function (x) { return x.c; }).join(''), k: out.map(function (x) { return x.k; }) };
   }
+  function fold(s) { return foldTokens(s).s; }
 
   // Words in a name that say when or why, not what is said: "SubhanAllah (morning)", "Fajr
   // Astaghfirullah" and "Durood Sharif 1000" are SubhanAllah, Astaghfirullah and Durood
@@ -1193,6 +1221,10 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       if (d && Array.isArray(d.items)) {
         d.deleted = Array.isArray(d.deleted) ? d.deleted : [];
         d.lang = d.lang || 'ar-SA';
+        // Mend anything a counter needs that is missing or broken (its count stays as it is)
+        d.items = d.items.filter(function (x) { return x && typeof x === 'object'; });
+        d.deleted = d.deleted.filter(function (x) { return x && typeof x === 'object'; });
+        d.items.concat(d.deleted).forEach(mendItem);
         return d;
       }
     } catch (e) {}
@@ -1242,6 +1274,9 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
         it.words = it.words.filter(function (w) { return plain.indexOf(norm(w)) === -1; });
         addWords(it, ATUBU_WORDS);
       }
+      if (v < 4 && !p && it.words.length === 1 && norm(it.words[0]) === norm(it.name) && suggest(it.name)) {
+        it.words = suggest(it.name).words.slice();
+      }
       if (v < 3 && p) addWords(it, p.words);
       if (v < 3 && !p) {
         var old = legacySuggest(it.name), oldWords = (old ? old.words : [String(it.name).trim()]).map(norm);
@@ -1261,6 +1296,16 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (e) {} }
 
   function find(id) { return state.items.find(function (x) { return x.id === id; }); }
+
+  function mendItem(it) {
+    if (!it.id) it.id = uid();
+    it.id = String(it.id);
+    if (typeof it.name !== 'string' || !it.name.trim()) it.name = String(it.name || 'Dhikr');
+    it.target = Math.max(1, Math.floor(Number(it.target) || DEFAULT_TARGET));
+    it.count = Math.max(0, Math.floor(Number(it.count) || 0));
+    it.words = parseWords(it.words);
+    if (!it.words.length) it.words = defaultWords(it.name);
+  }
 
   // ---------- Toast and modal ----------
   var toastTimer;
@@ -1779,16 +1824,19 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   //    "SubhanAllahi wa bihamdihi" is not also a SubhanAllah.
   // 2. Counters for the same dhikr count together: the same name (give or take spelling and
   //    words like "morning"), or the same whole phrase. Sharing a part ("subhan") isn't enough.
-  // 3. The start of a longer dhikr isn't counted on its own when the rest of it follows, even
-  //    after a pause or in the next listener: "Astaghfirullah … wa atubu ilayh" is one
-  //    Astaghfirullah wa atubu ilayh. While the rest may still come, it waits a moment.
+  // 3. The start of a longer dhikr isn't counted on its own when the rest of it follows:
+  //    "Astaghfirullah … wa atubu ilayh" is one Astaghfirullah wa atubu ilayh.
   // 4. Words that two different adhkar both listen for count for the shorter one: the longer
   //    one would have been heard in full.
   // 5. Parts of one dhikr heard one after the other, in order ("la hawla" … "quwwata"), are one
   //    recitation, not two.
+  // 6. Known adhkar you have no counter for are recognised too, and count for no one, so saying
+  //    one ("SubhanAllahil Azeem", "Subhana Rabbiyal A'la") never counts as another (SubhanAllah).
+  // 7. A short word (three letters or fewer, like "Hu") only counts as a word of its own, never
+  //    inside a longer word ("Allahu").
   // Phrases in NOT_ALONE count for no one.
-  var GAP = 24;       // letters allowed between the start of a longer dhikr and the rest of it
-  var WAIT_MS = 800;  // how long the start of a longer dhikr waits for the rest
+  var GAP = 24;   // letters allowed between the start of a longer dhikr and the rest of it
+  var SHORT = 3;  // words this short must be whole words
 
   var vix = null, vixSig = '';
   function voiceIndex() {
@@ -1798,6 +1846,11 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     function top(id) { while (up[id] !== id) id = up[id] = up[up[id]]; return id; }
     function join(a, b) { a = top(a); b = top(b); if (a !== b) up[a] = b; }
     function script(w) { return /[؀-ۿ]/.test(w) ? 'ar' : 'lat'; }
+    function folded(list) {
+      var ws = [];
+      list.forEach(function (w) { var f = fold(w); if (f.length >= 2 && ws.indexOf(f) === -1) ws.push(f); });
+      return ws;
+    }
     // the longest phrase in each script: the whole dhikr
     function wholes(list) {
       var o = {};
@@ -1809,8 +1862,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       return ['ar', 'lat'].some(function (sc) { return x[sc] && y[sc] && x[sc] !== y[sc] && x[sc].indexOf(y[sc]) !== -1; });
     }
     state.items.forEach(function (it) {
-      var ws = [];
-      it.words.forEach(function (w) { var f = fold(w); if (f.length >= 3 && ws.indexOf(f) === -1) ws.push(f); });
+      var ws = folded(it.words);
       up[it.id] = it.id;
       info[it.id] = { words: ws, whole: wholes(ws), key: fold(stripLabels(it.name)) };
     });
@@ -1822,18 +1874,35 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
         if ((x.key && x.key === y.key) || sameWhole) join(a.id, b.id);
       });
     });
-    var words = {}, owners = {}, members = {}, whole = {}, pick = {}, extended = {};
+    var words = {}, owners = {}, members = {}, whole = {}, keys = {}, pick = {}, extended = {}, known = {};
+    function own(g, w) {
+      owners[w] = owners[w] || [];
+      if (owners[w].indexOf(g) === -1) owners[w].push(g);
+    }
     state.items.forEach(function (it) {
       var g = top(it.id);
       (members[g] = members[g] || []).push(it.id);
+      (keys[g] = keys[g] || []).push(info[it.id].key);
       words[g] = words[g] || [];
       info[it.id].words.forEach(function (w) {
         if (words[g].indexOf(w) === -1) words[g].push(w);
-        owners[w] = owners[w] || [];
-        if (owners[w].indexOf(g) === -1) owners[w].push(g);
+        own(g, w);
       });
     });
     Object.keys(words).forEach(function (g) { whole[g] = wholes(words[g]); });
+    // Rule 6: known adhkar that no counter is for
+    var counterGroups = Object.keys(members);
+    KNOWN.forEach(function (k, i) {
+      var ws = folded(k.words), names = [k.name].concat(k.alias || []).map(function (x) { return fold(stripLabels(x)); });
+      var mine = counterGroups.some(function (g) {
+        return keys[g].some(function (key) { return names.indexOf(key) !== -1; }) ||
+          ['ar', 'lat'].some(function (sc) { return whole[g][sc] && ws.indexOf(whole[g][sc]) !== -1; });
+      });
+      if (mine) return;
+      var g = 'known:' + i;
+      up[g] = g; known[g] = k; members[g] = []; words[g] = ws; whole[g] = wholes(ws);
+      ws.forEach(function (w) { own(g, w); });
+    });
     function longer(d, a) { return d !== a && !!whole[d] && !!whole[a] && says(whole[d], whole[a]); }
     Object.keys(owners).forEach(function (w) {
       pick[w] = owners[w].filter(function (g) { return !owners[w].some(function (h) { return longer(g, h); }); });
@@ -1844,6 +1913,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
       sorted: Object.keys(pick).sort(function (a, b) { return b.length - a.length; }),
       pick: pick,       // phrase → the dhikr it counts for (rule 4)
       words: words,     // dhikr → its phrases
+      known: known,     // a known dhikr no counter is for → its entry in KNOWN
       longer: longer,   // does dhikr d say more than dhikr a?
       extended: function (a) {
         if (!(a in extended)) extended[a] = Object.keys(words).some(function (d) { return longer(d, a); });
@@ -1860,12 +1930,20 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   // Count each dhikr in heard text. live: more words may still come, so the start of a longer
-  // dhikr at the very end isn't counted yet; it's returned as "wait". pre: the start of a dhikr
-  // carried over from the last listener (already evened out).
-  function matchCounts(text, live, pre) {
-    var ix = voiceIndex(), t0 = (pre || '') + fold(text), t = t0, found = [], counts = {}, wait = '';
+  // dhikr at the very end isn't counted yet (it's returned as "wait"). "others": known adhkar
+  // that were heard but have no counter.
+  function matchCounts(text, live) {
+    var ix = voiceIndex(), ft = foldTokens(text), t0 = ft.s, K = ft.k, t = t0, found = [], counts = {}, wait = '', others = [];
+    function startsWord(p) { return p === 0 || K[p - 1] !== K[p]; }
+    function endsWord(p) { return p === t0.length || K[p] !== K[p - 1]; }
+    // a whole word, or one with a single Arabic letter in front (و ف ب ل ك: "and", "so", "with"…)
+    function standalone(at, end) {
+      return endsWord(end) && (startsWord(at) ||
+        (at > 0 && startsWord(at - 1) && K[at - 1] === K[at] && 'وفبلك'.indexOf(t0.charAt(at - 1)) !== -1));
+    }
     ix.sorted.forEach(function (w) {
-      for (var at = t.indexOf(w); at !== -1; at = t.indexOf(w, at + w.length)) {
+      for (var at = t.indexOf(w); at !== -1; at = t.indexOf(w, at + 1)) {
+        if (w.length <= SHORT && !standalone(at, at + w.length)) continue; // rule 7
         found.push({ at: at, end: at + w.length, w: w, g: ix.pick[w] });
         t = t.slice(0, at) + '|'.repeat(w.length) + t.slice(at + w.length);
       }
@@ -1893,11 +1971,14 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
         if (whose.length) { nx.g = whose; return; }
       }
       if (live && !nx && t0.length - m.end <= GAP && m.g.some(ix.extended)) { wait = t0.slice(m.at); return; }
-      m.g.forEach(function (g) { ix.members(g).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; }); });
+      m.g.forEach(function (g) {
+        if (ix.known[g] && others.indexOf(ix.known[g]) === -1) others.push(ix.known[g]);
+        ix.members(g).forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+      });
       var at = ix.whole(m.g[0], m.w).indexOf(m.w);
       if (at !== -1) last = { g: m.g, end: m.end, pos: at + m.w.length };
     });
-    return { counts: counts, wait: wait };
+    return { counts: counts, wait: wait, others: others };
   }
 
   // ----- One recogniser at a time -----
@@ -1953,10 +2034,8 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     var s = sess;
     sess = null;
     if (!s) return;
-    if (s.kind === 'count') countHeard(s, false);
-    flushCarry();
+    if (s.kind === 'count') { try { settleHeard(); } catch (err) { vlogAdd('counting error: ' + (err && err.message)); } }
     clearTimeout(s.timer);
-    clearTimeout(s.wait);
     if (s.r) { try { s.r.abort(); } catch (e) {} }
   }
 
@@ -1996,6 +2075,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     awayAt = 0;
     clearTimeout(retryTimer);
     if (sess && sess.kind === 'count') closeSession();
+    endStretch();
     setVoiceUI();
     keepAwake(false);
     $('voiceTip').hidden = true;
@@ -2007,7 +2087,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     clearTimeout(retryTimer);
     if (!voiceOn || awayAt) return;
     if (document.hidden) { pauseVoice(); return; }
-    var s = { kind: 'count', counted: {}, audio: false, heard: false, err: '' };
+    var s = { kind: 'count', nf: 0, audio: false, heard: false, err: '' };
     sess = s;
     whenIdle(function () {
       if (sess !== s) return;
@@ -2054,55 +2134,132 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     });
   }
 
-  // Everything a listener has heard is matched again each time, and each counter only gets what
-  // it hasn't had yet. So a dhikr split over two results still counts once, as the right dhikr.
-  function countHeard(s, live) {
-    var text = (s.res || []).map(function (r) { return r.t; }).join(' ');
-    var m = matchCounts(text, live, s.pre);
-    var added = false;
-    Object.keys(m.counts).forEach(function (id) {
-      var d = m.counts[id] - (s.counted[id] || 0);
-      if (d > 0) { s.counted[id] = m.counts[id]; if (addCount(id, d, 'voice')) added = true; }
-    });
-    // what's waiting, unless a pause already let it count
-    var all = m.wait ? matchCounts(text, false, s.pre).counts : {};
-    var waiting = Object.keys(all).some(function (id) { return all[id] > (s.counted[id] || 0); });
-    return { added: added, wait: waiting ? m.wait : '' };
+  // ----- Counting what was heard -----
+  // What has been heard is kept as one stretch of reciting: the utterances that are done, and the
+  // one still being heard (cur). A pause longer than SPLIT_MS starts a new stretch. Phones differ:
+  // Chrome marks each utterance "final"; an iPhone may never do that and just start the next
+  // utterance over the last one, so when the words stop changing for a moment and then start
+  // over, the earlier ones are taken as done. Listeners come and go within one stretch.
+  // Each time, the whole stretch is matched again. While it only grows, the counts follow it
+  // exactly (so when "wa bihamdihi" follows a counted "SubhanAllah", that count moves to
+  // SubhanAllahi wa bihamdihi); when the phone corrects itself, nothing counted is taken back.
+  var SPLIT_MS = 1500; // a pause this long starts a new stretch
+  var PAUSE_MS = 600;  // words unchanged this long, then different ones: a new utterance
+  var WAIT_MS = 700;   // the start of a longer dhikr waits at most this long after the words stop changing
+  var stretch = null, stretchTimer = 0;
+
+  function stretchText(x) { return x.done.concat(x.cur === null ? [] : [x.cur]).join(' '); }
+
+  // Take a listener's results into the stretch
+  function hear(s, results) {
+    var now = Date.now(), cur = null, finals = [];
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i], tx = r && r[0] && r[0].transcript || '';
+      if (!r || !r.isFinal) cur = tx;
+      else if (i >= s.nf) { finals.push(tx); s.nf = i + 1; }
+    }
+    var x = stretch, before = x ? fold(stretchText(x)) : '';
+    // The first new final settles the words being heard, however long they took
+    if (x && x.cur !== null && finals.length) { x.done.push(finals.shift()); x.cur = null; }
+    // Words heard after a long pause start a new stretch: what came before is settled. (So does
+    // a very long stretch, so reciting on and on never slows the phone down.)
+    if (x && (now - x.changed > SPLIT_MS || x.done.join(' ').length > 1500) &&
+        (finals.length || (cur !== null && (x.cur === null || fold(cur) !== fold(x.cur))))) {
+      endStretch();
+      x = null;
+    }
+    if (!x) { x = stretch = { done: [], cur: null, since: now, changed: now, f: '', T: {}, M: {}, R: {} }; before = ''; }
+    if (finals.length) { x.done = x.done.concat(finals); x.cur = null; }
+    if (cur !== null) {
+      var f = fold(cur), pf = x.cur === null ? null : fold(x.cur);
+      if (pf !== null && f !== pf && f.indexOf(pf) !== 0 && now - x.since >= PAUSE_MS) {
+        x.done.push(x.cur); // the phone started over: the words before are done
+        vlogAdd('next utterance (the phone started over)');
+      }
+      if (pf === null || f !== pf) x.since = now;
+      x.cur = cur;
+    }
+    if (fold(stretchText(x)) !== before) x.changed = now;
   }
 
-  // A listener ended on the start of a longer dhikr: the next one may hear the rest of it
-  // ("SubhanAllah" … "wa bihamdihi"), so it waits a moment before counting
-  var carry = null;
-  function setCarry(text) {
-    flushCarry();
-    carry = { text: text, timer: setTimeout(flushCarry, WAIT_MS) };
+  // Count the stretch. settle: nothing more is coming for the words being heard.
+  function countStretch(settle) {
+    var x = stretch;
+    if (!x) return { added: false, others: [] };
+    var text = stretchText(x), f = fold(text), now = Date.now();
+    var live = !settle && x.cur !== null && now - x.since < WAIT_MS;
+    var m = matchCounts(text, live), T = m.counts, grew = f.indexOf(x.f) === 0, added = false, seen = {};
+    Object.keys(T).concat(Object.keys(x.M)).forEach(function (id) {
+      if (seen[id]) return;
+      seen[id] = true;
+      var got = T[id] || 0, had = x.M[id] || 0;
+      var d = grew ? got - (x.T[id] || 0) : Math.max(0, got - had);
+      if (d > 0) {
+        x.M[id] = had + d;
+        var a = addCount(id, d, 'voice');
+        x.R[id] = (x.R[id] || 0) + a;
+        if (a) added = true;
+      } else if (d < 0) {
+        x.M[id] = Math.max(0, had + d);
+        var back = uncount(id, Math.min(-d, x.R[id] || 0));
+        x.R[id] = (x.R[id] || 0) - back;
+        if (back) vlogAdd('moved ' + back + ' from ' + ((find(id) || {}).name || id) + ' to the longer dhikr it began');
+      }
+    });
+    x.T = T;
+    x.f = f;
+    clearTimeout(stretchTimer);
+    if (m.wait && live) {
+      stretchTimer = setTimeout(function () {
+        try { countStretch(); } catch (err) { vlogAdd('counting error: ' + (err && err.message)); }
+      }, Math.max(30, x.since + WAIT_MS - now + 10));
+    }
+    return { added: added, others: m.others };
   }
-  function takeCarry(s) {
-    if (!carry) return;
-    s.pre = carry.text;
-    clearTimeout(carry.timer);
-    carry = null;
+
+  // The words being heard are complete (the listener ended or was switched off)
+  function settleHeard() {
+    var x = stretch;
+    if (!x) return;
+    if (x.cur !== null) { x.done.push(x.cur); x.cur = null; }
+    countStretch(true);
   }
-  function flushCarry() {
-    if (!carry) return;
-    var c = carry, m = matchCounts('', false, c.text);
-    carry = null;
-    clearTimeout(c.timer);
-    Object.keys(m.counts).forEach(function (id) { addCount(id, m.counts[id], 'voice'); });
+
+  // The stretch is over (a long pause, voice off, leaving the app): count all of it
+  function endStretch() {
+    if (!stretch) return;
+    try { settleHeard(); } catch (err) { vlogAdd('counting error: ' + (err && err.message)); }
+    clearTimeout(stretchTimer);
+    stretch = null;
+  }
+
+  // Take back counts voice gave a moment ago, when the next words showed they were the start of a
+  // longer dhikr. Returns how many were taken back.
+  function uncount(id, n) {
+    var it = find(id), took = it ? Math.min(n, it.count) : 0;
+    if (took <= 0) return 0;
+    it.count -= took;
+    var left = took;
+    for (var i = hist.length - 1; i >= 0 && left > 0; i--) {
+      var h = hist[i];
+      if (h.id !== id) continue;
+      var k = Math.min(h.n, left);
+      h.n -= k;
+      left -= k;
+      if (h.day && state.days && state.days[h.day]) state.days[h.day] = Math.max(0, state.days[h.day] - k);
+      if (!h.n) hist.splice(i, 1);
+    }
+    save();
+    render();
+    return took;
   }
 
   function onVoiceResult(s, e) {
-    var res = s.res = [];
-    for (var i = 0; i < e.results.length; i++) {
-      var alt = e.results[i][0];
-      res.push({ t: alt && alt.transcript || '', f: !!e.results[i].isFinal });
-    }
-    if (!s.took) { s.took = true; takeCarry(s); }
-    var added = countHeard(s, true).added;
-    // a short pause is enough: if nothing more comes, count what was waiting
-    clearTimeout(s.wait);
-    s.wait = setTimeout(function () { if (sess === s) countHeard(s, false); }, WAIT_MS);
-    var last = res.length ? res[res.length - 1].t.trim() : '', lastFinal = res.length && res[res.length - 1].f;
+    var results = e.results || [], r = { added: false, others: [] };
+    // Whatever goes wrong while counting, voice carries on listening
+    try { hear(s, results); r = countStretch(); } catch (err) { vlogAdd('counting error: ' + (err && err.message)); }
+    var added = r.added, lastR = results[results.length - 1];
+    var last = (lastR && lastR[0] && lastR[0].transcript || '').trim(), lastFinal = !!(lastR && lastR.isFinal);
     if (!last) return;
     // Words arrived, so the microphone and the recogniser are working
     s.heard = s.audio = true;
@@ -2110,14 +2267,19 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     lastHeard = Date.now();
     quietWatch(s);
     vstatus(T(LISTENING));
-    var ids = Object.keys(matchCounts(last, !lastFinal).counts);
+    var lm = { counts: {}, others: [] };
+    try { lm = matchCounts(last, !lastFinal); } catch (err) {}
+    var ids = Object.keys(lm.counts);
     var none = lastFinal && !ids.length;
+    // a known dhikr that isn't in your list
+    var other = none && lm.others[0] ? (uiLang === 'ur' ? lm.others[0].words.filter(function (w) { return /[؀-ۿ]/.test(w); })[0] || lm.others[0].name : lm.others[0].name) : '';
     // Say so when the words only match counters that are already complete (e.g. SubhanAllah 33
     // after a prayer), instead of quietly not counting
     var full = !added && ids.length && ids.every(function (id) { var it = find(id); return !it || it.count >= it.target; });
-    if (lastFinal) vlogAdd('heard “' + last.slice(-40) + '”' + (none ? ' (no match)' : full ? ' (complete)' : ''));
+    if (lastFinal) vlogAdd('heard “' + last.slice(-40) + '”' + (other ? ' (' + other + ': no counter)' : none ? ' (no match)' : full ? ' (complete)' : ''));
     if (last.length > 90) last = '…' + last.slice(-90);
-    $('heard').textContent = T('Heard: “{0}”', last) + (none ? T(' — not recognised') : full ? T(' — already complete ✓') : '');
+    $('heard').textContent = T('Heard: “{0}”', last) +
+      (other ? T(' — not in your list: {0}', other) : none ? T(' — not recognised') : full ? T(' — already complete ✓') : '');
   }
 
   function onVoiceError(s, code) {
@@ -2140,11 +2302,9 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
   }
 
   function onVoiceEnd(s) {
-    // Count what it heard. The start of a longer dhikr at the very end waits for the next listener.
-    var r = countHeard(s, voiceOn && !document.hidden);
-    if (r.wait) setCarry(r.wait);
+    // What it was hearing is complete. (The stretch carries on into the next listener.)
+    try { settleHeard(); } catch (err) { vlogAdd('counting error: ' + (err && err.message)); }
     clearTimeout(s.timer);
-    clearTimeout(s.wait);
     sess = null;
     if (!voiceOn) return;
     if (document.hidden) { pauseVoice(); return; }
@@ -2220,6 +2380,7 @@ main{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px
     }
     clearTimeout(retryTimer);
     if (sess && sess.kind === 'count') closeSession();
+    endStretch();
     keepAwake(false);
     vstatus(T('Paused while you’re away. It carries on when you come back.'));
   }
